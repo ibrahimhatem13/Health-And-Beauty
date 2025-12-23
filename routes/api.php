@@ -4,6 +4,11 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\Auth\UserAuthController;
 use App\Http\Controllers\Api\Auth\AdminAuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\LikeController;
+use App\Http\Controllers\Api\ProgressController;
+use App\Http\Controllers\Api\RatingController;
+use App\Http\Controllers\Api\VideoController;
 
 /*
 |-----------------------------------
@@ -32,9 +37,31 @@ Route::prefix('auth')->group(function () {
 |-----------------------------------
 */
 Route::middleware('auth:sanctum')->group(function () {
+    // User Profile
     Route::get('/profile', [UserAuthController::class, 'profile']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
     Route::delete('/delete-account', [UserAuthController::class, 'deleteAccount']);
+
+    // Categories
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/categories-with-videos', [CategoryController::class, 'categoriesWithVideos']);
+    Route::get('/categories/{id}/videos', [CategoryController::class, 'videos']);
+    
+    // Videos
+    Route::get('/videos/{id}', [VideoController::class, 'show']);
+    Route::get('/videos/continue-watching', [VideoController::class, 'continueWatching']);
+    
+    // Progress
+    Route::post('/videos/{id}/progress', [ProgressController::class, 'updateProgress']);
+    Route::get('/videos/{id}/progress', [ProgressController::class, 'getProgress']);
+    
+    // Like
+    Route::post('/videos/{id}/like', [LikeController::class, 'toggleLike']);
+    
+    // Rating
+    Route::post('/videos/{id}/rate', [RatingController::class, 'rateVideo']);
+    Route::get('/videos/{id}/rating', [RatingController::class, 'getUserRating']);
+    
 });
 
 /*

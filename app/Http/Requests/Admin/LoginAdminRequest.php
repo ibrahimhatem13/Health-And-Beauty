@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class RegisterRequest extends FormRequest
+class LoginAdminRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,10 +22,8 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => 'required|string|min:3|max:255|unique:users,username|regex:/^[a-zA-Z0-9_\.]+$/',
-            'email' => 'required|email|unique:users',
-            'phone' => 'nullable|unique:users',
-            'password' => 'required|min:6|confirmed',
+            'email' => 'required|email',
+            'password' => 'required',
         ];
     }
 }

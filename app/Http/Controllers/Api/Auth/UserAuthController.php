@@ -3,29 +3,29 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\DeleteAccountRequest;
+use App\Http\Requests\User\ForgotPasswordRequest;
+use App\Http\Requests\User\LoginUserRequest;
+use App\Http\Requests\User\RegisterUserRequest;
+use App\Http\Requests\User\ResetPasswordRequest;
+use App\Http\Requests\User\VerifyCodeRequest;
+use App\Http\Resources\UserResource;
+use App\Mail\AccountDeletedMail;
+use App\Mail\OTPMail;
+use App\Mail\ResetPasswordMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
-use Carbon\Carbon;
 use App\Models\User;
 use App\Models\PasswordReset;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeMail;
+
 
 class UserAuthController extends Controller
 {
 
-    public function register(Request $request)
+    public function register(RegisterUserRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'username' => 'required|string|min:3|max:255|unique:users,username|regex:/^[a-zA-Z0-9_\.]+$/',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|confirmed|min:6',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
 
         $user = User::create([
             'username' => $request->username,
@@ -33,20 +33,14 @@ class UserAuthController extends Controller
             'password' => $request->password,
         ]);
 
-        Mail::raw("تم إنشاء حسابك بنجاح، أهلاً بيك ❤️", function ($mail) use ($user) {
-            $mail->to($user->email)
-                ->subject('أهلاً بك في ' . config('app.name'));
-        });
-
-
-        // $user->sendEmailVerificationNotification();
+        Mail::to($user->email)->send(new WelcomeMail($user));
 
         $token = $user->createToken('user-token')->plainTextToken;
 
         return response()->json([
             'message' => 'Registration successful',
             'token' => $token,
-            'user' => $user,
+            'user' => new UserResource($user),
         ], 201);
     }
 
@@ -98,17 +92,8 @@ class UserAuthController extends Controller
     //     return response()->json(['message' => 'OTP resent successfully']);
     // }
 
-    public function login(Request $request)
+    public function login(LoginUserRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $user = User::where('email', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
@@ -119,19 +104,21 @@ class UserAuthController extends Controller
         //         'message' => 'Please verify your email first'
         //     ], 403);
         // }
-
         $token = $user->createToken('user-token')->plainTextToken;
 
         return response()->json([
             'message' => 'Login successful',
-            'user' => $user,
-            'token' => $token
+            'token' => $token,
+            'user' => new UserResource($user),
         ], 200);
     }
 
     public function profile(Request $request)
     {
-        return response()->json($request->user());
+        return response()->json([
+            'message' => 'User profile fetched successfully',
+            'user' => new UserResource($request->user()),
+        ], 200);
     }
 
     public function logout(Request $request)
@@ -141,18 +128,9 @@ class UserAuthController extends Controller
         return response()->json(['message' => 'Logged out successfully']);
     }
 
-    //  Send Verification Code (Forgot Password)
-    public function forgotPassword(Request $request)
+    //  Send Verification Code (otp)
+    public function forgotPassword(ForgotPasswordRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
-            // 'phone' => 'required|exists:users,phone',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $otp = rand(1000, 9999);
 
         PasswordReset::create([
@@ -163,30 +141,16 @@ class UserAuthController extends Controller
 
         ]);
 
-        if ($request->email) {
-            Mail::raw("Reset OTP: $otp", function ($mail) use ($request) {
-                $mail->to($request->email)->subject('Password Reset OTP');
-            });
-        }
+        Mail::to($request->email)->send(new OTPMail($otp));
 
-        // Mail::to($request->email)->send(new ForgotPasswordMail($code));
 
         return response()->json([
             'message' => 'Verification code sent successfully',
         ]);
     }
 
-    public function verifyCode(Request $request)
+    public function verifyCode(VerifyCodeRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
-            'otp' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $record = PasswordReset::where('email', $request->email)
             ->where('otp', $request->otp)
             ->where('expires_at', '>', now())
@@ -200,18 +164,8 @@ class UserAuthController extends Controller
         return response()->json(['message' => 'Code verified successfully']);
     }
 
-    public function resetPassword(Request $request)
+    public function resetPassword(ResetPasswordRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
-            'otp' => 'required',
-            'password' => 'required|confirmed|min:6'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $reset = PasswordReset::where('email', $request->email)
             ->where('otp', $request->otp)
             ->where('expires_at', '>', now())
@@ -229,18 +183,12 @@ class UserAuthController extends Controller
         $user->tokens()->delete();
         $reset->delete(); // نحذف الكود بعد نجاح العملية
 
-        Mail::raw(
-            "تم تغيير كلمة المرور الخاصة بحسابك بنجاح.\n\nلو لم تقم بهذا التغيير، برجاء التواصل مع الدعم فورًا.",
-            function ($mail) use ($user) {
-                $mail->to($user->email)
-                    ->subject('تم تغيير كلمة المرور - ' . config('app.name'));
-            }
-        );
+        Mail::to($user->email)->send(new ResetPasswordMail($user));
 
         return response()->json(['message' => 'Password reset successfully']);
     }
 
-    public function deleteAccount(Request $request)
+    public function deleteAccount(DeleteAccountRequest $request)
     {
         $user = $request->user();
 
@@ -249,10 +197,6 @@ class UserAuthController extends Controller
                 'message' => 'Unauthorized'
             ], 401);
         }
-        // تأكيد الباسورد قبل الحذف (مهم جدًا)
-        $request->validate([
-            'password' => 'required|string',
-        ]);
 
         // نخزن الإيميل قبل الحذف
         $email = $user->email;
@@ -271,13 +215,7 @@ class UserAuthController extends Controller
         $user->delete();
 
         // إرسال إيميل بعد الحذف
-        Mail::raw(
-            "تم حذف حسابك بنجاح.\n\nلو ده تم عن طريق الخطأ تواصل مع الدعم.",
-            function ($mail) use ($email) {
-                $mail->to($email)
-                    ->subject('تم حذف حسابك - ' . config('app.name'));
-            }
-        );
+        Mail::to($user->email)->send(new AccountDeletedMail($user));
 
         return response()->json([
             'success' => true,

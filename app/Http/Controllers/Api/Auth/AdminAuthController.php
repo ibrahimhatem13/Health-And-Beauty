@@ -4,6 +4,8 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\LoginAdminRequest;
+use App\Http\Resources\AdminResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -11,13 +13,8 @@ use App\Models\User;
 class AdminAuthController extends Controller
 {
 
-    public function login(Request $request)
+    public function login(LoginAdminRequest $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
         $admin = User::where('email', $request->email)
             ->where('role', 'admin')
             ->first();
@@ -30,7 +27,7 @@ class AdminAuthController extends Controller
 
         return response()->json([
             'message' => 'Admin login successful',
-            'admin' => $admin,
+            'admin' => new AdminResource($admin),
             'token' => $token
         ]);
     }
@@ -39,7 +36,7 @@ class AdminAuthController extends Controller
     {
         return response()->json([
             'message' => 'Welcome Admin!',
-            'admin' => $request->user()
+            'admin' => new AdminResource($user = $request->user()),
         ]);
     }
 }

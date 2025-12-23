@@ -33,5 +33,10 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('123456'),
             'role' => 'user',
         ]);
+        $this->call([
+            CategorySeeder::class,
+            PresenterSeeder::class,
+            VideoSeeder::class,
+        ]);
     }
 }
