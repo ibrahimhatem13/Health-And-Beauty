@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Resources\episodes;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class VideoResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $userId = $request->user()?->id;
+        $progress = $userId ? $this->userProgress($userId) : null;
+
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'episode_number' => $this->episode_number,
+            'thumbnail' => $this->thumbnail ? asset('storage/' . $this->thumbnail) : null,
+            'duration' => $this->duration,
+            'views_count' => $this->views_count,
+            'likes_count' => $this->likes_count,
+            'average_rating' => $this->average_rating,
+            'presenter' => new PresenterResource($this->whenLoaded('presenter')),
+            'guests' => PresenterResource::collection($this->guests ?? []),
+
+            'progress' => $progress ? [
+                'watched_duration' => $progress->watched_duration,
+                'completed' => $progress->completed,
+                'percentage' => round(($progress->watched_duration / $this->duration) * 100, 2),
+            ] : null,
+        ];
+    }
+}

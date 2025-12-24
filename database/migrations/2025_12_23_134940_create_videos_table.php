@@ -22,6 +22,8 @@ return new class extends Migration
             $table->string('thumbnail')->nullable();
             $table->integer('duration')->default(0); // بالثواني
             $table->integer('views_count')->default(0);
+            $table->unsignedBigInteger('likes_count')->default(0);
+            $table->decimal('average_rating', 2, 1)->default(0); // من 0 ل 5
             $table->integer('order')->default(0);
             $table->timestamps();
         });

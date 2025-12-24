@@ -19,6 +19,8 @@ class Video extends Model
         'thumbnail',
         'duration',
         'views_count',
+        'likes_count',
+        'average_rating',
         'order',
     ];
 
