@@ -4,7 +4,7 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\LoginAdminRequest;
+use App\Http\Requests\AdminAuth\LoginAdminRequest;
 use App\Http\Resources\AdminResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;

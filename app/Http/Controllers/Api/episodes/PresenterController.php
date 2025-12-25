@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\episodes;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\episodes\StorePresenterRequest;
+use App\Http\Requests\episodes\UpdatePresenterRequest;
 use App\Http\Resources\episodes\PresenterResource;
 use App\Models\Presenter;
 use Illuminate\Http\Request;
@@ -26,15 +28,8 @@ class PresenterController extends Controller
      * إنشاء مقدم جديد (Admin)
      * POST /api/presenters
      */
-    public function store(Request $request)
+    public function store(StorePresenterRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'title' => 'required|string|max:255',
-            'bio' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-        ]);
-
         $imagePath = null;
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('presenters', 'public');
@@ -72,16 +67,9 @@ class PresenterController extends Controller
      * تحديث مقدم (Admin)
      * POST /api/presenters/{id}/update
      */
-    public function update(Request $request, $id)
+    public function update(UpdatePresenterRequest $request, $id)
     {
         $presenter = Presenter::findOrFail($id);
-
-        $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'title' => 'sometimes|string|max:255',
-            'bio' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-        ]);
 
         if ($request->hasFile('image')) {
             if ($presenter->image) {

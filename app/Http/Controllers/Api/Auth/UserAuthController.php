@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\User\DeleteAccountRequest;
-use App\Http\Requests\User\ForgotPasswordRequest;
-use App\Http\Requests\User\LoginUserRequest;
-use App\Http\Requests\User\RegisterUserRequest;
-use App\Http\Requests\User\ResetPasswordRequest;
-use App\Http\Requests\User\VerifyCodeRequest;
+use App\Http\Requests\UserAuth\DeleteAccountRequest;
+use App\Http\Requests\UserAuth\ForgotPasswordRequest;
+use App\Http\Requests\UserAuth\LoginUserRequest;
+use App\Http\Requests\UserAuth\RegisterUserRequest;
+use App\Http\Requests\UserAuth\ResetPasswordRequest;
+use App\Http\Requests\UserAuth\VerifyCodeRequest;
 use App\Http\Resources\UserResource;
 use App\Mail\AccountDeletedMail;
 use App\Mail\OTPMail;

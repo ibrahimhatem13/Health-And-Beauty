@@ -1,9 +1,9 @@
 <?php
-namespace App\Http\Requests\User;
+namespace App\Http\Requests\UserAuth;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class VerifyCodeRequest extends FormRequest
+class ResetPasswordRequest extends FormRequest
 {
     public function authorize(): bool { return true; }
 
@@ -12,6 +12,7 @@ class VerifyCodeRequest extends FormRequest
         return [
             'email' => 'required|email|exists:users,email',
             'otp' => 'required',
+            'password' => 'required|confirmed|min:6',
         ];
     }
 }

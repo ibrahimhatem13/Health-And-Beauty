@@ -15,7 +15,6 @@ class Video extends Model
         'title',
         'episode_number',
         'description',
-        'video_url',
         'thumbnail',
         'duration',
         'views_count',
@@ -23,6 +22,8 @@ class Video extends Model
         'average_rating',
         'order',
     ];
+    protected $guarded = [ 'video_url'];
+
 
 
     // علاقة مع الـ Category

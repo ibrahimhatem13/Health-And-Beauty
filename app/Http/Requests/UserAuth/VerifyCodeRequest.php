@@ -1,16 +1,17 @@
 <?php
-namespace App\Http\Requests\User;
+namespace App\Http\Requests\UserAuth;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class DeleteAccountRequest extends FormRequest
+class VerifyCodeRequest extends FormRequest
 {
     public function authorize(): bool { return true; }
 
     public function rules(): array
     {
         return [
-            'password' => 'required|string',
+            'email' => 'required|email|exists:users,email',
+            'otp' => 'required',
         ];
     }
 }

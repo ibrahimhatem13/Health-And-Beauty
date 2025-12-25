@@ -16,6 +16,7 @@ class VideoResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'episode_number' => $this->episode_number,
+            'video_url' => $this->video_url ? asset('storage/' . $this->video_url) : null,
             'thumbnail' => $this->thumbnail ? asset('storage/' . $this->thumbnail) : null,
             'duration' => $this->duration,
             'views_count' => $this->views_count,

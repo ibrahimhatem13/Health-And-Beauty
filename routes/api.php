@@ -52,8 +52,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Videos
     Route::get('/videos', [VideoController::class, 'index']);
-    Route::get('/videos/{id}', [VideoController::class, 'show']);
     Route::get('/videos/continue-watching', [VideoController::class, 'continueWatching']);
+    Route::get('/videos/{id}', [VideoController::class, 'show']);
 
     // Progress
     Route::post('/videos/{id}/progress', [ProgressController::class, 'updateProgress']);

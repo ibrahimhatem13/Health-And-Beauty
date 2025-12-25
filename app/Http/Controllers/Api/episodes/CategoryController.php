@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\episodes;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\episodes\StoreCategoryRequest;
+use App\Http\Requests\episodes\UpdateCategoryRequest;
 use App\Http\Resources\episodes\CategoryResource;
 use App\Http\Resources\episodes\CategoryWithVideosResource;
 use App\Http\Resources\episodes\VideoResource;
@@ -14,7 +16,7 @@ use Illuminate\Support\Str;
 class CategoryController extends Controller
 {
     /**
-     * عرض كل الـ Categories مع أول 10 فيديوهات من كل Category
+     * عرض كل الـCategory 
      * GET /api/categories-with-videos
      */
     public function categoriesWithVideos(Request $request)
@@ -70,13 +72,8 @@ class CategoryController extends Controller
      * إنشاء Category جديد (Admin)
      * POST /api/categories
      */
-    public function store(Request $request)
+    public function store(StoreCategoryRequest  $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-            'order' => 'nullable|integer',
-        ]);
 
         $imagePath = null;
         if ($request->hasFile('image')) {
@@ -115,15 +112,9 @@ class CategoryController extends Controller
      * تحديث Category (Admin)
      * POST /api/categories/{id}/update
      */
-    public function update(Request $request, $id)
+    public function update(UpdateCategoryRequest  $request, $id)
     {
         $category = Category::findOrFail($id);
-
-        $request->validate([
-            'name' => 'sometimes|string|max:255|unique:categories,name,' . $id,
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-            'order' => 'nullable|integer',
-        ]);
 
         if ($request->hasFile('image')) {
             // حذف الصورة القديمة
