@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Resources\episodes;
+namespace App\Http\Resources\Episodes;
 
-use App\Http\Resources\episodes\CategoryResource;
-use App\Http\Resources\episodes\PresenterResource;
+use App\Http\Resources\Episodes\CategoryResource;
+use App\Http\Resources\Episodes\PresenterResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

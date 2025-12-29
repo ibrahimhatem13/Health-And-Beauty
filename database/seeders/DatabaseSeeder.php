@@ -37,6 +37,9 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             PresenterSeeder::class,
             VideoSeeder::class,
+            BannerSeeder::class,
+            TipSeeder::class,
+            ShortVideoSeeder::class,
         ]);
     }
 }

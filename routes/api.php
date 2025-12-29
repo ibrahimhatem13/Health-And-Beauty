@@ -1,15 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Api\Auth\UserAuthController;
 use App\Http\Controllers\Api\Auth\AdminAuthController;
-use App\Http\Controllers\Api\episodes\CategoryController;
-use App\Http\Controllers\Api\episodes\LikeController;
-use App\Http\Controllers\Api\episodes\PresenterController;
-use App\Http\Controllers\Api\episodes\ProgressController;
-use App\Http\Controllers\Api\episodes\RatingController;
-use App\Http\Controllers\Api\episodes\VideoController;
+use App\Http\Controllers\Api\Episodes\Admin\AdminCategoryController;
+use App\Http\Controllers\Api\Episodes\Admin\AdminVideoController;
+use App\Http\Controllers\Api\Episodes\Admin\PresenterController;
+use App\Http\Controllers\Api\Episodes\User\CategoryController;
+use App\Http\Controllers\Api\Episodes\User\LikeController;
+use App\Http\Controllers\Api\Episodes\User\ProgressController;
+use App\Http\Controllers\Api\Episodes\User\RatingController;
+use App\Http\Controllers\Api\Episodes\User\VideoController;
+use App\Http\Controllers\Api\Home\Admin\AdminBannerController;
+use App\Http\Controllers\Api\Home\Admin\AdminShortVideoController;
+use App\Http\Controllers\Api\Home\Admin\AdminTipController;
+use App\Http\Controllers\Api\Home\User\HomeController;
+use App\Http\Controllers\Api\Home\User\BannerController;
+use App\Http\Controllers\Api\Home\User\ShortVideoController;
+use App\Http\Controllers\Api\Home\User\TipController;
 
 /*
 |-----------------------------------
@@ -43,6 +51,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [UserAuthController::class, 'profile']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
     Route::delete('/delete-account', [UserAuthController::class, 'deleteAccount']);
+
+    // Home
+    Route::get('/home', [HomeController::class, 'index']);
+    Route::get('/home/search', [HomeController::class, 'search']);
+
+    // Banners
+    Route::get('/banners', [BannerController::class, 'index']);
+    Route::get('/banners/{id}', [BannerController::class, 'show']);
+
+    //  SHORT VIDEOS
+    Route::get('/short-videos', [ShortVideoController::class, 'index']);
+    Route::get('/short-videos/{id}', [ShortVideoController::class, 'show']);
+    Route::post('/short-videos/{id}/react', [ShortVideoController::class, 'toggleReaction']);
+    Route::post('/short-videos/{id}/comment', [ShortVideoController::class, 'addComment']);
+    Route::get('/short-videos/{id}/comments', [ShortVideoController::class, 'getComments']);
+    Route::delete('/short-videos/comments/{id}', [ShortVideoController::class, 'deleteComment']);
+
+    // TIPS
+    Route::get('/tips', [TipController::class, 'index']);
+    Route::get('/tips/{id}', [TipController::class, 'show']);
 
     // Categories
     Route::get('/categories', [CategoryController::class, 'index']);
@@ -81,20 +109,45 @@ Route::prefix('admin')->group(function () {
         Route::get('/dashboard', [AdminAuthController::class, 'dashboard']);
 
         // Categories CRUD
-        Route::post('/categories', [CategoryController::class, 'store']);
-        Route::post('/categories/{id}', [CategoryController::class, 'update']);
-        Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+        Route::get('/categories', [AdminCategoryController::class, 'index']);
+        Route::post('/categories', [AdminCategoryController::class, 'store']);
+        Route::get('/categories/{id}', [AdminCategoryController::class, 'show']);
+        Route::post('/categories/{id}', [AdminCategoryController::class, 'update']);
+        Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy']);
 
         // Videos CRUD
-        Route::post('/videos', [VideoController::class, 'store']);
-        Route::post('/videos/{id}', [VideoController::class, 'update']);
-        Route::delete('/videos/{id}', [VideoController::class, 'destroy']);
+        Route::get('/videos', [AdminVideoController::class, 'index']);
+        Route::post('/videos', [AdminVideoController::class, 'store']);
+        Route::get('/videos/{id}', [AdminVideoController::class, 'show']);
+        Route::match(['put', 'post'], '/videos/{id}', [AdminVideoController::class, 'update']);
+        Route::delete('/videos/{id}', [AdminVideoController::class, 'destroy']);
 
         // Presenters CRUD
         Route::get('/presenters', [PresenterController::class, 'index']);
         Route::post('/presenters', [PresenterController::class, 'store']);
         Route::get('/presenters/{id}', [PresenterController::class, 'show']);
-        Route::post('/presenters/{id}', [PresenterController::class, 'update']);
+        Route::match(['put', 'post'], '/presenters/{id}', [PresenterController::class, 'update']);
         Route::delete('/presenters/{id}', [PresenterController::class, 'destroy']);
+
+        // Banners CRUD 
+        Route::get('/banners', [AdminBannerController::class, 'index']);
+        Route::post('/banners', [AdminBannerController::class, 'store']);
+        Route::get('/banners/{id}', [AdminBannerController::class, 'show']);
+        Route::match(['put', 'post'], '/banners/{id}', [AdminBannerController::class, 'update']);
+        Route::delete('/banners/{id}', [AdminBannerController::class, 'destroy']);
+
+        // Tips CRUD 
+        Route::get('/tips', [AdminTipController::class, 'index']);
+        Route::post('/tips', [AdminTipController::class, 'store']);
+        Route::get('/tips/{id}', [AdminTipController::class, 'show']);
+        Route::match(['put', 'post'], '/tips/{id}', [AdminTipController::class, 'update']);
+        Route::delete('/tips/{id}', [AdminTipController::class, 'destroy']);
+
+        // Short Videos CRUD 
+        Route::get('/short-videos', [AdminShortVideoController::class, 'index']);
+        Route::post('/short-videos', [AdminShortVideoController::class, 'store']);
+        Route::get('/short-videos/{id}', [AdminShortVideoController::class, 'show']);
+        Route::match(['put', 'post'], '/short-videos/{id}', [AdminShortVideoController::class, 'update']);
+        Route::delete('/short-videos/{id}', [AdminShortVideoController::class, 'destroy']);
     });
 });

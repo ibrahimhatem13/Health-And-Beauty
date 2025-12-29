@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Presenter;
+use App\Models\Episodes\Presenter;
 use Illuminate\Database\Seeder;
 
 class PresenterSeeder extends Seeder

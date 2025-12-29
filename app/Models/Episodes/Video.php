@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Episodes;
 
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,7 @@ class Video extends Model
         'title',
         'episode_number',
         'description',
+        'video_url',
         'thumbnail',
         'duration',
         'views_count',

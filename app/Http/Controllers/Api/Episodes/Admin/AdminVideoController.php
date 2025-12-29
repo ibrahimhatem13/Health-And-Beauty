@@ -1,21 +1,45 @@
 <?php
 
-namespace App\Http\Controllers\Api\episodes;
+namespace App\Http\Controllers\Api\Episodes\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\episodes\VideoDetailResource;
-use App\Http\Resources\episodes\VideoResource;
-use App\Models\Video;
-use App\Models\UserVideoProgress;
+use App\Http\Resources\Episodes\VideoDetailResource;
+use App\Http\Resources\Episodes\VideoResource;
+use App\Models\Episodes\Video;
+use App\Models\Episodes\UserVideoProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Helpers\VideoHelper;
-use App\Http\Requests\episodes\StoreVideoRequest;
-use App\Http\Requests\episodes\UpdateVideoRequest;
+use App\Http\Requests\Episodes\StoreVideoRequest;
+use App\Http\Requests\Episodes\UpdateVideoRequest;
+use App\Models\Episodes\Presenter;
 use Illuminate\Support\Facades\DB;
 
-class VideoController extends Controller
+class AdminVideoController extends Controller
 {
+    /**
+     * عرض كل الفيديوهات (Admin)
+     * GET /api/videos
+     */
+    public function index(Request $request)
+    {
+        $query = Video::with(['category', 'presenter']);
+
+        // فلترة بالـ Category
+        if ($request->has('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // البحث
+        if ($request->has('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
+
+        $videos = $query->orderBy('order')->get();
+
+        return VideoResource::collection($videos);
+    }
+
     /**
      * عرض تفاصيل فيديو معين
      * GET /api/videos/{id}
@@ -45,58 +69,6 @@ class VideoController extends Controller
     }
 
     /**
-     * جلب آخر فيديو تم بدء مشاهدته (للاستكمال)
-     * GET /api/videos/continue-watching
-     */
-    public function continueWatching(Request $request)
-    {
-        $userId = $request->user()->id;
-
-        $progress = UserVideoProgress::where('user_id', $userId)
-            ->where('completed', false)
-            ->orderBy('last_watched_at', 'desc')
-            ->with(['video.presenter', 'video.category'])
-            ->first();
-
-        if (!$progress || !$progress->video) { // <- هنا اتأكدنا من وجود الفيديو
-            return response()->json([
-                'success' => true,
-                'data' => null,
-            ]);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => new VideoResource($progress->video),
-        ]);
-    }
-
-    // ==================== ADMIN CRUD ====================
-
-    /**
-     * عرض كل الفيديوهات (Admin)
-     * GET /api/videos
-     */
-    public function index(Request $request)
-    {
-        $query = Video::with(['category', 'presenter']);
-
-        // فلترة بالـ Category
-        if ($request->has('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
-
-        // البحث
-        if ($request->has('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
-
-        $videos = $query->orderBy('order')->get();
-
-        return VideoResource::collection($videos);
-    }
-
-    /**
      * إنشاء فيديو جديد مع المقدم والضيوف (Admin)
      * POST /api/videos
      */
@@ -115,7 +87,7 @@ class VideoController extends Controller
                     $presenterImagePath = $request->file('presenter.image')->store('presenters', 'public');
                 }
 
-                $presenter = \App\Models\Presenter::create([
+                $presenter = Presenter::create([
                     'name' => $request->input('presenter.name'),
                     'title' => $request->input('presenter.title'),
                     'bio' => $request->input('presenter.bio'),
@@ -166,7 +138,7 @@ class VideoController extends Controller
                         $guestImagePath = $request->file("new_guests.{$index}.image")->store('presenters', 'public');
                     }
 
-                    $guest = \App\Models\Presenter::create([
+                    $guest = Presenter::create([
                         'name' => $guestData['name'],
                         'title' => $guestData['title'],
                         'bio' => $guestData['bio'] ?? null,
@@ -228,7 +200,7 @@ class VideoController extends Controller
                     $presenterImagePath = $request->file('presenter.image')->store('presenters', 'public');
                 }
 
-                $presenter = \App\Models\Presenter::create([
+                $presenter = Presenter::create([
                     'name' => $request->input('presenter.name'),
                     'title' => $request->input('presenter.title'),
                     'bio' => $request->input('presenter.bio'),
@@ -290,7 +262,7 @@ class VideoController extends Controller
                             $guestImagePath = $request->file("new_guests.{$index}.image")->store('presenters', 'public');
                         }
 
-                        $guest = \App\Models\Presenter::create([
+                        $guest = Presenter::create([
                             'name' => $guestData['name'],
                             'title' => $guestData['title'],
                             'bio' => $guestData['bio'] ?? null,

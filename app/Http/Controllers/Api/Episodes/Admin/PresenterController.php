@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\episodes;
+namespace App\Http\Controllers\Api\Episodes\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\episodes\StorePresenterRequest;
-use App\Http\Requests\episodes\UpdatePresenterRequest;
-use App\Http\Resources\episodes\PresenterResource;
-use App\Models\Presenter;
+use App\Http\Requests\Episodes\StorePresenterRequest;
+use App\Http\Requests\Episodes\UpdatePresenterRequest;
+use App\Http\Resources\Episodes\PresenterResource;
+use App\Models\Episodes\Presenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

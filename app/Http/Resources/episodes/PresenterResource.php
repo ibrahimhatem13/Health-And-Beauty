@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\episodes;
+namespace App\Http\Resources\Episodes;
 
 
 use Illuminate\Http\Request;

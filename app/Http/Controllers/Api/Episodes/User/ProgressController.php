@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\episodes;
+namespace App\Http\Controllers\Api\Episodes\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\UserVideoProgress;
-use App\Models\Video;
+use App\Models\Episodes\UserVideoProgress;
+use App\Models\Episodes\Video;
 use Illuminate\Http\Request;
 
 class ProgressController extends Controller

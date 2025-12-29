@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Http\Controllers\Api\episodes;
+namespace App\Http\Controllers\Api\Episodes\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\episodes\StoreCategoryRequest;
-use App\Http\Requests\episodes\UpdateCategoryRequest;
-use App\Http\Resources\episodes\CategoryResource;
-use App\Http\Resources\episodes\CategoryWithVideosResource;
-use App\Http\Resources\episodes\VideoResource;
+use App\Http\Requests\Episodes\StoreCategoryRequest;
+use App\Http\Requests\Episodes\UpdateCategoryRequest;
+use App\Http\Resources\Episodes\CategoryResource;
+use App\Http\Resources\Episodes\CategoryWithVideosResource;
+use App\Http\Resources\Episodes\VideoResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class CategoryController extends Controller
+class AdminCategoryController extends Controller
 {
     /**
      * عرض كل الـCategory 
@@ -31,7 +31,6 @@ class CategoryController extends Controller
 
         return CategoryWithVideosResource::collection($categories);
     }
-
 
     /**
      * عرض فيديوهات Category معينة

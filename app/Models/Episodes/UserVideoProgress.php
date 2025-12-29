@@ -1,18 +1,28 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Episodes;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class UserVideoRating extends Model
+class UserVideoProgress extends Model
 {
     use HasFactory;
+
+    protected $table = 'user_video_progress';
 
     protected $fillable = [
         'user_id',
         'video_id',
-        'rating',
+        'watched_duration',
+        'completed',
+        'last_watched_at',
+    ];
+
+    protected $casts = [
+        'completed' => 'boolean',
+        'last_watched_at' => 'datetime',
     ];
 
     // علاقة مع الـ User
