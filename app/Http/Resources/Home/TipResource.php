@@ -14,7 +14,7 @@ class TipResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'image' => $this->image ? asset('storage/' . $this->image) : null,
-            'author' => [
+            'doctor' => [
                 'name' => $this->author->name,
                 'title' => $this->author->title,
                 'image' => $this->author->image ? asset('storage/' . $this->author->image) : null,

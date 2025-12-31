@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('username')->unique();
             $table->string('email')->unique();
+            $table->foreignId('city_id')->nullable();
+            $table->foreign('city_id')->references('id')->on('cities')->nullOnDelete();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('phone')->unique()->nullable();
@@ -25,6 +27,11 @@ return new class extends Migration
             $table->timestamp('otp_expires_at')->nullable();
             $table->rememberToken();
             $table->string('role')->default('user');
+
+            $table->string('provider')->nullable(); // google, apple
+            $table->string('provider_id')->nullable();
+            $table->string('provider_token')->nullable();
+            $table->string('avatar')->nullable();
             $table->timestamps();
         });
 

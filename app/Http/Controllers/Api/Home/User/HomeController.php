@@ -7,7 +7,7 @@ use App\Http\Resources\Episodes\CategoryResource;
 use App\Http\Resources\Home\BannerResource;
 use App\Http\Resources\Home\ShortVideoResource;
 use App\Http\Resources\Home\TipResource;
-use App\Models\Category;
+use App\Models\Home\Category;
 use App\Models\Home\Banner;
 use App\Models\Home\ShortVideo;
 use App\Models\Home\Tip;

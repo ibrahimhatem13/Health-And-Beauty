@@ -1,8 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\Api\Auth\UserAuthController;
 use App\Http\Controllers\Api\Auth\AdminAuthController;
+use App\Http\Controllers\Api\Auth\SocialAuthController;
+
 use App\Http\Controllers\Api\Episodes\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\Episodes\Admin\AdminVideoController;
 use App\Http\Controllers\Api\Episodes\Admin\PresenterController;
@@ -15,9 +18,18 @@ use App\Http\Controllers\Api\Home\Admin\AdminBannerController;
 use App\Http\Controllers\Api\Home\Admin\AdminShortVideoController;
 use App\Http\Controllers\Api\Home\Admin\AdminTipController;
 use App\Http\Controllers\Api\Home\User\HomeController;
+use App\Http\Controllers\Api\Home\User\CityController;
 use App\Http\Controllers\Api\Home\User\BannerController;
 use App\Http\Controllers\Api\Home\User\ShortVideoController;
 use App\Http\Controllers\Api\Home\User\TipController;
+
+use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminSpecialtyController;
+use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminStatisticsController;
+use App\Http\Controllers\Api\GeneralHealthCategory\User\DoctorController;
+use App\Http\Controllers\Api\GeneralHealthCategory\User\AppointmentController;
+use App\Http\Controllers\Api\GeneralHealthCategory\User\SpecialtyController;
+use App\Http\Controllers\Api\GeneralHealthCategory\User\HospitalController;
+use App\Http\Controllers\Api\PaymentController;
 
 /*
 |-----------------------------------
@@ -29,6 +41,11 @@ Route::post('/register', [UserAuthController::class, 'register']);
 // Route::post('/verify-email', [UserAuthController::class, 'verifyEmail']);
 // Route::post('resend-otp', [UserAuthController::class, 'resendOtp']);
 Route::post('/login', [UserAuthController::class, 'login']);
+Route::post('/auth/google', [SocialAuthController::class, 'googleLogin']);
+Route::post('/auth/apple', [SocialAuthController::class, 'appleLogin']);
+Route::post('/auth/google/verify', [SocialAuthController::class, 'verifyIdToken']);
+Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
+Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
 /*
 |-----------------------------------
@@ -49,6 +66,8 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     // User Profile
     Route::get('/profile', [UserAuthController::class, 'profile']);
+    // Route::put('/profile', [UserAuthController::class, 'updateProfile']);
+    Route::match(['put', 'post'], '/profile', [UserAuthController::class, 'updateProfile']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
     Route::delete('/delete-account', [UserAuthController::class, 'deleteAccount']);
 
@@ -71,6 +90,37 @@ Route::middleware('auth:sanctum')->group(function () {
     // TIPS
     Route::get('/tips', [TipController::class, 'index']);
     Route::get('/tips/{id}', [TipController::class, 'show']);
+
+    // General Health Category
+    Route::get('specialties', [SpecialtyController::class, 'index']);
+    Route::get('specialties/{id}', [SpecialtyController::class, 'show']);
+
+    Route::get('hospitals', [HospitalController::class, 'index']);
+    Route::get('hospitals/type/hospitals', [HospitalController::class, 'hospitals']);
+    Route::get('hospitals/type/clinics', [HospitalController::class, 'clinics']); 
+    Route::get('hospitals/{id}', [HospitalController::class, 'show']);
+
+    Route::get('doctors', [DoctorController::class, 'index']);
+    Route::get('doctors/{id}', [DoctorController::class, 'show']);
+    Route::get('doctors/{id}/schedules', [DoctorController::class, 'schedules']);
+
+    Route::get('cities', [CityController::class, 'index']);
+
+    Route::prefix('appointments')->group(function () {
+        Route::get('/', [AppointmentController::class, 'index']);
+        Route::post('/', [AppointmentController::class, 'store']);
+        Route::get('{id}', [AppointmentController::class, 'show']);
+        Route::put('{id}', [AppointmentController::class, 'update']);
+        Route::delete('{id}', [AppointmentController::class, 'destroy']);
+        Route::post('{id}/cancel', [AppointmentController::class, 'cancel']);
+    });
+
+    // Payments
+    Route::prefix('payments')->group(function () {
+        Route::post('/', [PaymentController::class, 'process']);
+        Route::get('{id}', [PaymentController::class, 'show']);
+        Route::get('/', [PaymentController::class, 'index']);
+    });
 
     // Categories
     Route::get('/categories', [CategoryController::class, 'index']);
@@ -115,39 +165,82 @@ Route::prefix('admin')->group(function () {
         Route::post('/categories/{id}', [AdminCategoryController::class, 'update']);
         Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy']);
 
+        //////////////////////Epoisdes///////////////////////////
         // Videos CRUD
         Route::get('/videos', [AdminVideoController::class, 'index']);
         Route::post('/videos', [AdminVideoController::class, 'store']);
         Route::get('/videos/{id}', [AdminVideoController::class, 'show']);
         Route::match(['put', 'post'], '/videos/{id}', [AdminVideoController::class, 'update']);
         Route::delete('/videos/{id}', [AdminVideoController::class, 'destroy']);
-
         // Presenters CRUD
         Route::get('/presenters', [PresenterController::class, 'index']);
         Route::post('/presenters', [PresenterController::class, 'store']);
         Route::get('/presenters/{id}', [PresenterController::class, 'show']);
         Route::match(['put', 'post'], '/presenters/{id}', [PresenterController::class, 'update']);
         Route::delete('/presenters/{id}', [PresenterController::class, 'destroy']);
-
         // Banners CRUD 
         Route::get('/banners', [AdminBannerController::class, 'index']);
         Route::post('/banners', [AdminBannerController::class, 'store']);
         Route::get('/banners/{id}', [AdminBannerController::class, 'show']);
         Route::match(['put', 'post'], '/banners/{id}', [AdminBannerController::class, 'update']);
         Route::delete('/banners/{id}', [AdminBannerController::class, 'destroy']);
-
         // Tips CRUD 
         Route::get('/tips', [AdminTipController::class, 'index']);
         Route::post('/tips', [AdminTipController::class, 'store']);
         Route::get('/tips/{id}', [AdminTipController::class, 'show']);
         Route::match(['put', 'post'], '/tips/{id}', [AdminTipController::class, 'update']);
         Route::delete('/tips/{id}', [AdminTipController::class, 'destroy']);
-
         // Short Videos CRUD 
         Route::get('/short-videos', [AdminShortVideoController::class, 'index']);
         Route::post('/short-videos', [AdminShortVideoController::class, 'store']);
         Route::get('/short-videos/{id}', [AdminShortVideoController::class, 'show']);
         Route::match(['put', 'post'], '/short-videos/{id}', [AdminShortVideoController::class, 'update']);
         Route::delete('/short-videos/{id}', [AdminShortVideoController::class, 'destroy']);
+
+        //////////////////////General Health Category///////////////////////////
+        // Statistics
+        Route::get('/statistics', [AdminStatisticsController::class, 'index']);
+        // Specialties Management
+        Route::prefix('specialties')->group(function () {
+            Route::get('/', [AdminSpecialtyController::class, 'index']);
+            Route::post('/', [AdminSpecialtyController::class, 'store']);
+            Route::get('{id}', [AdminSpecialtyController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [AdminSpecialtyController::class, 'update']);
+            // Route::put('{id}', [AdminSpecialtyController::class, 'update']);
+            Route::delete('{id}', [AdminSpecialtyController::class, 'destroy']);
+        });
+
+        // // Hospitals Management
+        // Route::prefix('hospitals')->group(function () {
+        //     Route::get('/', [AdminHospitalController::class, 'index']);
+        //     Route::post('/', [AdminHospitalController::class, 'store']);
+        //     Route::get('{id}', [AdminHospitalController::class, 'show']);
+        //     Route::put('{id}', [AdminHospitalController::class, 'update']);
+        //     Route::delete('{id}', [AdminHospitalController::class, 'destroy']);
+        // });
+        // // Doctors Management
+        // Route::prefix('doctors')->group(function () {
+        //     Route::get('/', [AdminDoctorController::class, 'index']);
+        //     Route::post('/', [AdminDoctorController::class, 'store']);
+        //     Route::get('{id}', [AdminDoctorController::class, 'show']);
+        //     Route::put('{id}', [AdminDoctorController::class, 'update']);
+        //     Route::delete('{id}', [AdminDoctorController::class, 'destroy']);
+
+        //     // Doctor Schedule
+        //     Route::post('{id}/schedule', [AdminDoctorController::class, 'updateSchedule']);
+        //     Route::get('{id}/schedule', [AdminDoctorController::class, 'getSchedule']);
+        // });
+        // // Appointments Management
+        // Route::prefix('appointments')->group(function () {
+        //     Route::get('/', [AdminAppointmentController::class, 'index']);
+        //     Route::get('{id}', [AdminAppointmentController::class, 'show']);
+        //     Route::put('{id}/status', [AdminAppointmentController::class, 'updateStatus']);
+        //     Route::delete('{id}', [AdminAppointmentController::class, 'destroy']);
+        // });
+        // // Payments Management
+        // Route::prefix('payments')->group(function () {
+        //     Route::get('/', [AdminPaymentController::class, 'index']);
+        //     Route::get('{id}', [AdminPaymentController::class, 'show']);
+        // });
     });
 });

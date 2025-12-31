@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Home;
 
 use App\Models\Home\Banner;
 use Illuminate\Database\Seeder;

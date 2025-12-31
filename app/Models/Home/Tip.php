@@ -15,7 +15,7 @@ class Tip extends Model
         'description',
         'content',
         'image',
-        'author_id',
+        'doctor_id',
         'is_active',
         'order',
         'published_at',
@@ -29,9 +29,9 @@ class Tip extends Model
     /**
      * علاقة مع الكاتب/الخبير
      */
-    public function author()
+    public function doctor()
     {
-        return $this->belongsTo(Presenter::class, 'author_id');
+        return $this->belongsTo(Presenter::class, 'doctor_id');
     }
 
     /**

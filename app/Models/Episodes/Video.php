@@ -2,7 +2,7 @@
 
 namespace App\Models\Episodes;
 
-use App\Models\Category;
+use App\Models\Home\Category;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 

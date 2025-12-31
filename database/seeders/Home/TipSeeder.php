@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Home;
 
 use App\Models\Home\Tip;
 use Illuminate\Database\Seeder;
@@ -14,7 +14,7 @@ class TipSeeder extends Seeder
             'description' => 'تعرف على أهم الفواكه التي تساعد على نضارة البشرة',
             'content' => 'تُعد نضارة البشرة حلماً تسعى إليه الكثير من النساء والرجال على حد سواء...',
             'image' => 'tips/tip1.jpg',
-            'author_id' => 1, // احمد ياسر
+            'doctor_id' => 1, // احمد ياسر
             'is_active' => true,
             'order' => 1,
             'published_at' => now(),
@@ -25,7 +25,7 @@ class TipSeeder extends Seeder
             'description' => 'أهمية ممارسة الرياضة للحفاظ على الصحة',
             'content' => 'تُعد ممارسة الرياضة من الأساس الصحي مع الأساس الغذائي الصحي...',
             'image' => 'tips/tip2.jpg',
-            'author_id' => 1,
+            'doctor_id' => 2,
             'is_active' => true,
             'order' => 2,
             'published_at' => now()->subDays(1),

@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Episodes;
 
 use App\Models\Episodes\Video;
 use Illuminate\Database\Seeder;

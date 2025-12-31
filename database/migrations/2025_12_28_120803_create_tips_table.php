@@ -14,7 +14,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->text('content')->nullable(); // محتوى النصيحة الكامل
             $table->string('image');
-            $table->foreignId('author_id')->nullable()->constrained('presenters')->onDelete('cascade');
+            $table->foreignId('doctor_id')->constrained('doctors')->cascadeOnDelete();
             $table->boolean('is_active')->default(true);
             $table->integer('order')->default(0);
             $table->timestamp('published_at')->nullable();

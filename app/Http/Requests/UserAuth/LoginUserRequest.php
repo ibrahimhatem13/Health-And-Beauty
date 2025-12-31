@@ -14,4 +14,12 @@ class LoginUserRequest extends FormRequest
             'password' => 'required',
         ];
     }
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'البريد الإلكتروني مطلوب',
+            'email.email' => 'البريد الإلكتروني غير صحيح',
+            'password.required' => 'كلمة المرور مطلوبة',
+        ];
+    }
 }

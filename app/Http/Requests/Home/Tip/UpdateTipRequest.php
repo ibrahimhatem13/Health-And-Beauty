@@ -18,7 +18,7 @@ class UpdateTipRequest extends FormRequest
             'description' => 'nullable|string',
             'content' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-            'author_id' => 'nullable|exists:presenters,id',
+            'doctor_id' => 'nullable|exists:doctors,id',
             'order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
             'published_at' => 'nullable|date',

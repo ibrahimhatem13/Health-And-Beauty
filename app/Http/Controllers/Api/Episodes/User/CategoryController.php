@@ -8,7 +8,7 @@ use App\Http\Requests\Episodes\UpdateCategoryRequest;
 use App\Http\Resources\Episodes\CategoryResource;
 use App\Http\Resources\Episodes\CategoryWithVideosResource;
 use App\Http\Resources\Episodes\VideoResource;
-use App\Models\Category;
+use App\Models\Home\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Home;
 
 use App\Models\Episodes\Video;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

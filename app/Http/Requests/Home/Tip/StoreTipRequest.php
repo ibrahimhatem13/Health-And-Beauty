@@ -18,7 +18,7 @@ class StoreTipRequest extends FormRequest
             'description' => 'nullable|string',
             'content' => 'nullable|string',
             'image' => 'required|image|mimes:jpg,jpeg,png|max:5120',
-            'author_id' => 'nullable|exists:presenters,id',
+            'doctor_id' => 'nullable|exists:doctors,id',
             'order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
             'published_at' => 'nullable|date',
@@ -30,7 +30,7 @@ class StoreTipRequest extends FormRequest
         return [
             'title.required' => 'عنوان النصيحة مطلوب',
             'image.required' => 'صورة النصيحة مطلوبة',
-            'author_id.exists' => 'الكاتب غير موجود',
+            'doctor_id.exists' => 'الدكتور غير موجود',
         ];
     }
 }

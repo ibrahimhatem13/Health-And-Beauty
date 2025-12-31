@@ -8,6 +8,7 @@ use App\Http\Requests\UserAuth\ForgotPasswordRequest;
 use App\Http\Requests\UserAuth\LoginUserRequest;
 use App\Http\Requests\UserAuth\RegisterUserRequest;
 use App\Http\Requests\UserAuth\ResetPasswordRequest;
+use App\Http\Requests\UserAuth\UpdateProfileRequest;
 use App\Http\Requests\UserAuth\VerifyCodeRequest;
 use App\Http\Resources\UserResource;
 use App\Mail\AccountDeletedMail;
@@ -31,6 +32,7 @@ class UserAuthController extends Controller
             'username' => $request->username,
             'email' => $request->email,
             'password' => $request->password,
+            'city_id' => $request->city_id,
         ]);
 
         Mail::to($user->email)->send(new WelcomeMail($user));
@@ -119,6 +121,29 @@ class UserAuthController extends Controller
             'message' => 'User profile fetched successfully',
             'user' => new UserResource($request->user()),
         ], 200);
+    }
+
+    /**
+     * تحديث الملف الشخصي
+     * PUT /api/auth/profile
+     */
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        $user = $request->user();
+
+        $data = $request->only(['name', 'phone']);
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث الملف الشخصي بنجاح',
+            'data' => new UserResource($user),
+        ]);
     }
 
     public function logout(Request $request)

@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Home;
 
-use App\Models\Category;
+use App\Models\Home\Category;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 

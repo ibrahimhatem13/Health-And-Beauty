@@ -14,7 +14,7 @@ class AdminTipController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Tip::with('author');
+        $query = Tip::with('doctor');
 
         if ($request->has('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
@@ -34,7 +34,7 @@ class AdminTipController extends Controller
             'description' => $request->description,
             'content' => $request->content,
             'image' => $imagePath,
-            'author_id' => $request->author_id,
+            'doctor_id' => $request->author_id,
             'order' => $request->order ?? 0,
             'is_active' => $request->is_active ?? true,
             'published_at' => $request->published_at ?? now(),
@@ -43,13 +43,13 @@ class AdminTipController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'تم إضافة النصيحة بنجاح',
-            'data' => new TipResource($tip->load('author')),
+            'data' => new TipResource($tip->load('doctor')),
         ], 201);
     }
 
     public function show($id)
     {
-        $tip = Tip::with('author')->findOrFail($id);
+        $tip = Tip::with('doctor')->findOrFail($id);
 
         return response()->json([
             'success' => true,
@@ -72,7 +72,7 @@ class AdminTipController extends Controller
             'title',
             'description',
             'content',
-            'author_id',
+            'doctor_id',
             'order',
             'is_active',
             'published_at'
@@ -81,7 +81,7 @@ class AdminTipController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'تم تحديث النصيحة بنجاح',
-            'data' => new TipResource($tip->load('author')),
+            'data' => new TipResource($tip->load('doctor')),
         ]);
     }
 

@@ -11,7 +11,7 @@ class TipController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Tip::with('author');
+        $query = Tip::with('doctor');
 
         if ($request->has('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
@@ -24,7 +24,7 @@ class TipController extends Controller
 
     public function show($id)
     {
-        $tip = Tip::with('author')->findOrFail($id);
+        $tip = Tip::with('doctor')->findOrFail($id);
 
         return response()->json([
             'success' => true,
