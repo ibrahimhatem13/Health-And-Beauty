@@ -22,7 +22,6 @@ class Appointment extends Model
         'notes',
         'status',
         'consultation_fee',
-        'service_fee',
         'app_fee',
         'total_amount',
     ];
@@ -30,7 +29,6 @@ class Appointment extends Model
     protected $casts = [
         'appointment_date' => 'date',
         'consultation_fee' => 'float',
-        'service_fee' => 'float',
         'app_fee' => 'float',
         'total_amount' => 'float',
     ];
@@ -58,6 +56,11 @@ class Appointment extends Model
     public function schedule()
     {
         return $this->belongsTo(DoctorSchedule::class, 'doctor_schedule_id');
+    }
+
+    public function rating()
+    {
+        return $this->hasOne(Rating::class);
     }
 
     public function payment()

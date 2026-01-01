@@ -80,7 +80,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $users = [];
-        for ($i = 1; $i <= 10; $i++) {
+        for ($i = 1; $i <= 5; $i++) {
             $users[] = User::create([
                 'username' => "مريض $i",
                 'email' => "patient$i@example.com",
@@ -123,10 +123,7 @@ class DatabaseSeeder extends Seeder
                     'address' => fake()->address(),
                     'phone' => '02' . fake()->numberBetween(10000000, 99999999),
                     'rating' => fake()->randomFloat(1, 3, 5),
-                    'price_range' => fake()->randomElement(['1', '2', '3']),
-                    'patients_count' => fake()->numberBetween(100, 5000),
-                    'specialists_count' => fake()->numberBetween(5, 50),
-                    'experience_years' => fake()->numberBetween(5, 30),
+                    'price_range' => fake()->randomElement([100, 200, 300, 400, 500]),
                 ]);
             }
         }
@@ -134,7 +131,6 @@ class DatabaseSeeder extends Seeder
         // 5. إنشاء الدكاترة
         $doctors = [];
         $titles = ['دكتور', 'أستاذ دكتور', 'دكتورة', 'أستاذة دكتورة'];
-
         foreach ($hospitals as $hospital) {
             for ($i = 1; $i <= rand(2, 5); $i++) {
                 $doctors[] = Doctor::create([
@@ -144,25 +140,21 @@ class DatabaseSeeder extends Seeder
                     'title' => $titles[array_rand($titles)],
                     'bio' => 'استشاري ' . Specialty::find($hospital->specialty_id)->name,
                     'rating' => fake()->randomFloat(1, 3.5, 5),
-                    // 'price' => fake()->numberBetween(200, 800),
+                    'consultation_fee' => fake()->randomElement([50, 100, 150, 200, 250, 300]),
                 ]);
             }
         }
 
         // 6. إنشاء جداول الدكاترة
         $doctorss = Doctor::all(); // جلب كل الدكاترة
-
         foreach ($doctorss as $doctor) {
             // اختر 5 أيام عشوائية من الأسبوع
             $days = collect(range(0, 6))->shuffle()->take(rand(3, 5));
-
             foreach ($days as $dayOffset) {
                 // حساب تاريخ اليوم القادم لكل يوم من الأسبوع
                 $date = Carbon::now()->startOfWeek()->addDays($dayOffset);
-
                 // جدول أوقات من 9 صباحًا إلى 2 مساءً
-                $hours = range(9, 14); // كل ساعة slot
-
+                $hours = range(9, 17); // كل ساعة slot
                 foreach ($hours as $hour) {
                     DoctorSchedule::create([
                         'doctor_id' => $doctor->id,
@@ -177,7 +169,7 @@ class DatabaseSeeder extends Seeder
         // 7. إنشاء حجوزات
         $statuses = ['pending', 'confirmed', 'completed', 'cancelled'];
 
-        for ($i = 0; $i < 50; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $doctor = $doctors[array_rand($doctors)];
             $user = $users[array_rand($users)];
             $status = $statuses[array_rand($statuses)];
@@ -192,7 +184,7 @@ class DatabaseSeeder extends Seeder
                 'appointment_time' => fake()->time('H:i'),
                 'notes' => rand(0, 1) ? 'ملاحظات عن الحجز' : null,
                 'status' => $status,
-                'total_amount' => $doctor->price ?? 0,
+                'total_amount' =>( $hospital->price_range*0.3 + $hospital->price_range) ?? 0,
             ]);
 
             // 8. إنشاء دفعات للحجوزات المؤكدة والمكتملة

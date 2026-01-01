@@ -45,36 +45,36 @@ class DoctorController extends Controller
     }
 
     /**
- * عرض كل المواعيد لدكتور
- * GET /api/doctors/{id}/schedules
- */
-public function schedules($id)
-{
-    $doctor = Doctor::findOrFail($id);
+     * عرض كل المواعيد لدكتور
+     * GET /api/doctors/{id}/schedules
+     */
+    public function schedules($id)
+    {
+        $doctor = Doctor::findOrFail($id);
 
-    // جلب كل المواعيد القادمة
-    $schedules = $doctor->schedules()
-        ->upcoming()           // فقط من اليوم فصاعدًا
-        ->orderBy('date')
-        ->orderBy('time')
-        ->get();
+        // جلب كل المواعيد القادمة
+        $schedules = $doctor->schedules()
+            ->upcoming()           // فقط من اليوم فصاعدًا
+            ->orderBy('date')
+            ->orderBy('time')
+            ->get();
 
-    // تحويل النتيجة ل JSON
-    $data = $schedules->map(function ($slot) {
-        return [
-            'id' => $slot->id,
-            'date' => $slot->date->format('Y-m-d'),
-            'time' => $slot->time,
-            'is_available' => $slot->is_available,
-            'appointment_id' => $slot->appointment?->id, // إذا محجوز
-        ];
-    });
+        // تحويل النتيجة ل JSON
+        $data = $schedules->map(function ($slot) {
+            return [
+                'id' => $slot->id,
+                'date' => $slot->date->format('Y-m-d'),
+                'time' => $slot->time,
+                'is_available' => $slot->is_available,
+                'appointment_id' => $slot->appointment?->id, // إذا محجوز
+            ];
+        });
 
-    return response()->json([
-        'success' => true,
-        'data' => $data,
-    ]);
-}
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+        ]);
+    }
 
     /**
      * عرض المواعيد المتاحة لدكتور في تاريخ معين
@@ -93,7 +93,7 @@ public function schedules($id)
             'success' => true,
             'data' => [
                 'date' => $request->date,
-                'slots' => $slots->map(function($slot) {
+                'slots' => $slots->map(function ($slot) {
                     return [
                         'id' => $slot->id,
                         'time' => $slot->time,
@@ -103,4 +103,6 @@ public function schedules($id)
             ],
         ]);
     }
+
+    
 }

@@ -21,7 +21,6 @@ class AppointmentResource extends JsonResource
             'specialty' => new SpecialtyResource($this->whenLoaded('specialty')),
             'pricing' => [
                 'consultation_fee' => $this->consultation_fee,
-                'service_fee' => $this->service_fee,
                 'app_fee' => $this->app_fee,
                 'total_amount' => $this->total_amount,
             ],

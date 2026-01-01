@@ -18,9 +18,9 @@ class HospitalController extends Controller
     {
         $query = Hospital::active()->with(['city', 'specialty']);
 
-        // فلترة بالمدينة
-        if ($request->has('city_id')) {
-            $query->where('city_id', $request->city_id);
+        // فلترة تلقائية حسب مدينة اليوزر (إذا كان مسجل دخول)
+        if ($request->user() && $request->user()->city_id) {
+            $query->where('city_id', $request->user()->city_id);
         }
         // فلترة بالتخصص
         if ($request->has('specialty_id')) {
@@ -43,7 +43,19 @@ class HospitalController extends Controller
         if ($request->has('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
-
+        // الترتيب
+        $sortBy = $request->input('sort_by', 'rating'); // rating, name, price
+        $sortOrder = $request->input('sort_order', 'desc'); // asc, desc
+        switch ($sortBy) {
+            case 'name':
+                $query->orderBy('name', $sortOrder);
+                break;
+            case 'rating':
+                $query->orderBy('rating', $sortOrder);
+                break;
+            default:
+                $query->orderBy('rating', 'desc');
+        }
         $hospitals = $query->orderBy('rating', 'desc')->paginate(10);
 
         return HospitalResource::collection($hospitals);
@@ -84,7 +96,7 @@ class HospitalController extends Controller
         $request->merge(['type' => 'clinic']);
         return $this->index($request);
     }
-    
+
     /**
      * إضافة/إزالة المستشفى من المفضلة
      * POST /api/hospitals/{id}/favorite
@@ -119,4 +131,6 @@ class HospitalController extends Controller
             'is_favorite' => true,
         ]);
     }
+
+    
 }

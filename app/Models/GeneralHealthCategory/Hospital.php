@@ -20,9 +20,6 @@ class Hospital extends Model
         'phone',
         'rating',
         'price_range',
-        'patients_count',
-        'specialists_count',
-        'experience_years',
         'latitude',
         'longitude',
         'is_active',
@@ -35,6 +32,12 @@ class Hospital extends Model
         'latitude' => 'float',
         'longitude' => 'float',
         'is_active' => 'boolean',
+    ];
+
+    protected $appends = [
+        'patients_count',
+        'specialists_count',
+        'experience_years',
     ];
 
     public function scopeActive($query)
@@ -71,4 +74,36 @@ class Hospital extends Model
     {
         return $this->favorites()->where('user_id', $userId)->exists();
     }
+    public function ratings()
+    {
+        return $this->morphMany(Rating::class, 'ratable');
+    }
+
+    /**
+     * حساب عدد المرضى (المواعيد المكتملة فقط)
+     */
+    public function getPatientsCountAttribute(): int
+    {
+        return $this->appointments()
+            ->where('status', 'completed')
+            ->distinct('user_id')
+            ->count('user_id');
+    }
+
+    /**
+     * حساب عدد المتخصصين (عدد الدكاترة)
+     */
+    public function getSpecialistsCountAttribute(): int
+    {
+        return $this->doctors()->count();
+    }
+
+    /**
+     * حساب سنين الخبرة (من تاريخ الإنشاء)
+     */
+    public function getExperienceYearsAttribute(): int
+    {
+        return $this->created_at->diffInYears(now());
+    }
+    
 }

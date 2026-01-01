@@ -28,7 +28,7 @@ class User extends Authenticatable
         'otp_expires_at',
         'email_verified',
         'provider',
-        'provider_id',
+        'google_id',
         'provider_token',
         'avatar',
     ];

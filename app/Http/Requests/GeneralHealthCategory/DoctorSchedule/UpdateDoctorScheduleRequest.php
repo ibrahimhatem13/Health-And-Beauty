@@ -18,9 +18,8 @@ class UpdateDoctorScheduleRequest extends FormRequest
     {
         return [
             'schedules' => 'required|array|min:1',
-            'schedules.*.day_of_week' => 'required|in:sunday,monday,tuesday,wednesday,thursday,friday,saturday',
-            'schedules.*.start_time' => 'required|date_format:H:i',
-            'schedules.*.end_time' => 'required|date_format:H:i|after:schedules.*.start_time',
+            'schedules.*.date' => 'required|in:sunday,monday,tuesday,wednesday,thursday,friday,saturday',
+            'schedules.*.time' => 'required|date_format:H:i',
             'schedules.*.is_available' => 'nullable|boolean',
         ];
     }

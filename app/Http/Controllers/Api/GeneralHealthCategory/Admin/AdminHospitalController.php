@@ -24,15 +24,19 @@ class AdminHospitalController extends Controller
         if ($request->filled('type')) {
             $query->where('type', $request->type);
         }
-
         if ($request->filled('specialty_id')) {
             $query->where('specialty_id', $request->specialty_id);
         }
-
         if ($request->filled('city_id')) {
             $query->where('city_id', $request->city_id);
         }
-
+        if ($request->filled('price_range')) {
+            $query->where('price_range', $request->price_range);
+        }
+        if ($request->filled('rating')) {
+            $query->where('rating', '>=', $request->rating);
+        }
+        // search
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }

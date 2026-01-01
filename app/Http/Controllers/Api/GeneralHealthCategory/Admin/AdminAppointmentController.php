@@ -92,8 +92,14 @@ class AdminAppointmentController extends Controller
         ]);
 
         $appointment = Appointment::findOrFail($id);
+        $oldStatus = $appointment->status;
         $appointment->update(['status' => $request->status]);
 
+        // إطلاق Event عند إتمام الموعد
+        if ($request->status === 'completed' && $oldStatus !== 'completed') {
+            event(new \App\Events\AppointmentCompleted($appointment));
+        }
+        
         return response()->json([
             'success' => true,
             'message' => 'تم تحديث حالة الحجز بنجاح',

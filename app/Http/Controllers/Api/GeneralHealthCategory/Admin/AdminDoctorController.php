@@ -133,8 +133,25 @@ class AdminDoctorController extends Controller
         ]);
     }
 
+    //////////////// Doctor Schedule ////////////////
+
     /**
-     * تحديث جدول الدكتور
+     * عرض جدول الدكتور
+     * GET /api/admin/doctors/{id}/schedule
+     */
+    public function getSchedule($id)
+    {
+        $doctor = Doctor::findOrFail($id);
+        $schedules = $doctor->schedules()->orderBy('date')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => DoctorScheduleResource::collection($schedules),
+        ]);
+    }
+
+    /**
+     *  تحديث جدول الدكتور بالكامل 
      * POST /api/admin/doctors/{id}/schedule
      */
     public function updateSchedule(UpdateDoctorScheduleRequest $request, $id)
@@ -150,9 +167,8 @@ class AdminDoctorController extends Controller
             foreach ($request->schedules as $schedule) {
                 DoctorSchedule::create([
                     'doctor_id' => $doctor->id,
-                    'day_of_week' => $schedule['day_of_week'],
-                    'start_time' => $schedule['start_time'],
-                    'end_time' => $schedule['end_time'],
+                    'date' => $schedule['date'],
+                    "time" => $schedule['time'],
                     'is_available' => $schedule['is_available'] ?? true,
                 ]);
             }
@@ -174,18 +190,19 @@ class AdminDoctorController extends Controller
         }
     }
 
-    /**
-     * عرض جدول الدكتور
-     * GET /api/admin/doctors/{id}/schedule
-     */
-    public function getSchedule($id)
-    {
-        $doctor = Doctor::findOrFail($id);
-        $schedules = $doctor->schedules()->orderBy('day_of_week')->get();
+    // /**
+    //  * حذف يوم من الجدول
+    //  * DELETE /api/admin/doctors/schedule/{scheduleId}
+    //  */
+    // public function destroySchedule($scheduleId)
+    // {
+    //     $schedule = DoctorSchedule::findOrFail($scheduleId);
+    //     $schedule->delete();
 
-        return response()->json([
-            'success' => true,
-            'data' => DoctorScheduleResource::collection($schedules),
-        ]);
-    }
+    //     return response()->json([
+    //         'success' => true,
+    //         'message' => 'تم حذف اليوم من الجدول بنجاح',
+    //     ]);
+    // }
+
 }

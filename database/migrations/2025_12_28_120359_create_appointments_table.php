@@ -24,7 +24,6 @@ return new class extends Migration
             
             // Pricing
             $table->decimal('consultation_fee', 10, 2)->default(0); // عيادة الأسنان
-            $table->decimal('service_fee', 10, 2)->default(0); // المجموع الفرعي
             $table->decimal('app_fee', 10, 2)->default(0); // عمولة التطبيق
             $table->decimal('total_amount', 10, 2)->default(0); // المبلغ الكلي
             

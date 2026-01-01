@@ -23,9 +23,10 @@ class HospitalResource extends JsonResource
             'price_range' => $this->price_range,
             'city' => new CityResource($this->whenLoaded('city')),
             'specialty' => new SpecialtyResource($this->whenLoaded('specialty')),
-            'stats' => [
-                'patients' => $this->patients_count,
-                'specialists' => $this->specialists_count,
+            // الإحصائيات المحسوبة تلقائياً
+            'statistics' => [
+                'patients_count' => $this->patients_count,
+                'specialists_count' => $this->specialists_count,
                 'experience_years' => $this->experience_years,
             ],
             'is_favorite' => $userId ? $this->isFavoritedBy($userId) : false,

@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('role')->default('user');
 
             $table->string('provider')->nullable(); // google, apple
-            $table->string('provider_id')->nullable();
+            $table->string('google_id')->nullable();
             $table->string('provider_token')->nullable();
             $table->string('avatar')->nullable();
             $table->timestamps();

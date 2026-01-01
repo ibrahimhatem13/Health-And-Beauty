@@ -19,13 +19,7 @@ return new class extends Migration
             $table->string('address');
             $table->string('phone')->nullable();
             $table->decimal('rating', 2, 1)->default(0);
-            $table->integer('price_range')->default(0); // متوسط السعر بالجنيه
-            
-            // Statistics
-            $table->integer('patients_count')->default(0); // 100+ ألف مريض
-            $table->integer('specialists_count')->default(0); // 20+ ألف متخصص
-            $table->integer('experience_years')->default(0); // 20+ عام الخبرة
-            
+            $table->integer('price_range')->default(0); // متوسط السعر
             $table->decimal('latitude', 10, 8)->nullable();
             $table->decimal('longitude', 11, 8)->nullable();
             $table->boolean('is_active')->default(true);

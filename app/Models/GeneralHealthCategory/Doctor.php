@@ -52,6 +52,10 @@ class Doctor extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function ratings()
+    {
+        return $this->morphMany(Rating::class, 'ratable');
+    }
     // جيب المواعيد المتاحة لدكتور في تاريخ معين
     public function getAvailableSlots($date)
     {

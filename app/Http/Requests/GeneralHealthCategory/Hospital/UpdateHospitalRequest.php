@@ -25,11 +25,11 @@ class UpdateHospitalRequest extends FormRequest
             'address' => 'sometimes|string|max:500',
             'phone' => 'sometimes|string|max:20',
             'rating' => 'nullable|numeric|min:0|max:5',
-            'price_range' => 'nullable|in:$,$$,$$$',
-            'patients_count' => 'nullable|integer|min:0',
-            'specialists_count' => 'nullable|integer|min:0',
-            'experience_years' => 'nullable|integer|min:0',
+            'price_range' => 'nullable|in:100,200,300,400,500',
+            
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'latitude' => 'sometimes|numeric',
+            'longitude' => 'sometimes|numeric',
         ];
     }
 }

@@ -15,6 +15,7 @@ class UpdateAppointmentRequest extends FormRequest
     {
         return [
             'doctor_id' => 'sometimes|exists:doctors,id',
+            'specialty_id' => 'sometimes|exists:specialties,id',
             'appointment_date' => 'sometimes|date|after_or_equal:today',
             'appointment_time' => 'sometimes|date_format:H:i',
             'notes' => 'nullable|string|max:500',

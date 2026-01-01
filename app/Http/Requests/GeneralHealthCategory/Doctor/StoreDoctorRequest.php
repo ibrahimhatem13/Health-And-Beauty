@@ -23,7 +23,7 @@ class StoreDoctorRequest extends FormRequest
             'title' => 'required|string|max:100',
             'bio' => 'nullable|string|max:1000',
             'rating' => 'nullable|numeric|min:0|max:5',
-            'price' => 'required|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }

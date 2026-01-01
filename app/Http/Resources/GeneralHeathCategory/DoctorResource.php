@@ -16,7 +16,7 @@ class DoctorResource extends JsonResource
             'image' => $this->image ? asset('storage/' . $this->image) : null,
             'rating' => $this->rating,
             'bio' => $this->when($request->routeIs('*.show'), $this->bio),
-            'consultation_fee' => $this->consultation_fee,
+            // 'consultation_fee' => $this->consultation_fee,
             'hospital' => new HospitalResource($this->whenLoaded('hospital')),
             'specialty' => new SpecialtyResource($this->whenLoaded('specialty')),
         ];

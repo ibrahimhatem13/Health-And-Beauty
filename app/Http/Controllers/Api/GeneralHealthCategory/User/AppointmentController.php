@@ -9,6 +9,7 @@ use App\Http\Resources\GeneralHeathCategory\AppointmentResource;
 use App\Models\GeneralHealthCategory\Appointment;
 use App\Models\GeneralHealthCategory\Doctor;
 use App\Models\GeneralHealthCategory\DoctorSchedule;
+use App\Models\GeneralHealthCategory\Hospital;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -36,23 +37,47 @@ class AppointmentController extends Controller
     {
         $userId = $request->user()->id;
 
-        // التحقق من أن الـ schedule متاح
-        $schedule = DoctorSchedule::where('id', $request->doctor_schedule_id)
-            ->where('is_available', true)
-            ->firstOrFail();
+        // التحقق من أن الموعد متاح
+        $existingAppointment = Appointment::where('doctor_id', $request->doctor_id)
+            ->where('appointment_date', $request->appointment_date)
+            ->where('appointment_time', $request->appointment_time)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->exists();
+
+        if ($existingAppointment) {
+            return response()->json([
+                'success' => false,
+                'message' => 'هذا الموعد محجوز بالفعل',
+            ], 400);
+        }
 
         // جلب معلومات الدكتور
-        $doctor = Doctor::findOrFail($request->doctor_id);
+        // التحقق من أن الدكتور في نفس المستشفى
+        $doctor = Doctor::where('id', $request->doctor_id)
+            ->where('hospital_id', $request->hospital_id)
+            ->firstOrFail();
+
+        // التحقق من أن اليوم في جدول الدكتور
+        $dayOfWeek = strtolower(date('l', strtotime($request->appointment_date)));
+        $schedule = DoctorSchedule::where('doctor_id', $request->doctor_id)
+            ->where('is_available', true)
+            ->first();
+
+        if (!$schedule) {
+            return response()->json([
+                'success' => false,
+                'message' => 'الدكتور غير متاح في هذا اليوم',
+            ], 400);
+        }
 
         DB::beginTransaction();
 
         try {
-            // حساب الأسعار
-            $consultationFee = $doctor->consultation_fee;
-            $serviceFee = $consultationFee; // نفس السعر
-            $appFee = $consultationFee * 0.3; // 30% عمولة
-            $totalAmount = $consultationFee + $serviceFee + $appFee;
-
+            $hospital = Hospital::findOrFail($request->hospital_id);
+            // حساب الأسعار            
+            $hospitalFee = $hospital->price_range;
+            $appFee = $hospitalFee * 0.30;
+            $totalAmount = $hospitalFee + $appFee;
             // إنشاء الحجز
             $appointment = Appointment::create([
                 'user_id' => $userId,
@@ -64,8 +89,7 @@ class AppointmentController extends Controller
                 'appointment_time' => $request->appointment_time,
                 'notes' => $request->notes,
                 'status' => 'pending',
-                'consultation_fee' => $consultationFee,
-                'service_fee' => $serviceFee,
+                'consultation_fee' => $hospitalFee,
                 'app_fee' => $appFee,
                 'total_amount' => $totalAmount,
             ]);
