@@ -41,9 +41,19 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+
     'apple' => [
         'client_id' => env('APPLE_CLIENT_ID'),
         'client_secret' => env('APPLE_CLIENT_SECRET'),
         'redirect' => env('APPLE_REDIRECT_URI'),
     ],
+
+    // 'paymob' => [
+    //     'api_key' => env('PAYMOB_API_KEY'),
+    //     'integration_id_card' => env('PAYMOB_INTEGRATION_ID_CARD'),
+    //     'integration_id_wallet' => env('PAYMOB_INTEGRATION_ID_WALLET'),
+    //     'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+    //     'iframe_id' => env('PAYMOB_IFRAME_ID'),
+    //     'currency' => env('PAYMOB_CURRENCY', 'EGP'),
+    // ],
 ];

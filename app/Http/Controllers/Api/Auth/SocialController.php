@@ -7,7 +7,7 @@ use App\Models\User;
 use App\Http\Resources\UserResource;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Http\Request; // <--- مهم جدًا
+use Illuminate\Http\Request; 
 
 class SocialController extends Controller
 {
@@ -32,7 +32,7 @@ class SocialController extends Controller
             ->stateless()
             ->redirect()
             ->getTargetUrl(); // ده الرابط اللي هيوجه المستخدم لـ Google
-    
+
         return response()->json([
             'success' => true,
             'message' => 'رابط تسجيل الدخول عبر Google جاهز',
@@ -46,7 +46,7 @@ class SocialController extends Controller
     {
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
-    
+
             // تسجيل أو إيجاد المستخدم
             $user = User::firstOrCreate(
                 ['email' => $googleUser->getEmail()],
@@ -57,27 +57,18 @@ class SocialController extends Controller
                     'email_verified_at' => now(),
                 ]
             );
-    
+
             $token = $user->createToken('auth_token')->plainTextToken;
-    
+
             return response()->json([
                 'success' => true,
                 'message' => 'تم تسجيل الدخول عبر Google بنجاح',
                 'data' => [
-                    'user' => [
-                        'id' => $user->id,
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'phone' => $user->phone,
-                        'phone_verified' => $user->phone_verified,
-                        'email_verified' => $user->email_verified_at ? true : false,
-                        'created_at' => $user->created_at,
-                    ],
+                    'user' => new UserResource($user),
                     'token' => $token,
                     'token_type' => 'Bearer',
                 ]
             ]);
-    
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -105,10 +96,12 @@ class SocialController extends Controller
             $user = User::firstOrCreate(
                 ['email' => $googleUser->getEmail()],
                 [
-                    'name' => $googleUser->getName(),
+                    'username' => $googleUser->getName(),
                     'google_id' => $googleUser->getId(),
+                    'provider' => 'google',
                     'password' => bcrypt(Str::random(16)),
                     'email_verified_at' => now(),
+                    'email_verified' => true,
                 ]
             );
 
@@ -121,10 +114,9 @@ class SocialController extends Controller
                     'user' => new UserResource($user),
                     'token' => $token,
                     'token_type' => 'Bearer',
-                    'authorization_code' => $request->input('code') 
+                    'authorization_code' => $request->input('code')
                 ]
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -133,5 +125,4 @@ class SocialController extends Controller
             ], 500);
         }
     }
-
 }

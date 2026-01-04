@@ -26,7 +26,6 @@ use App\Http\Controllers\Api\Home\User\CityController;
 use App\Http\Controllers\Api\Home\User\BannerController;
 use App\Http\Controllers\Api\Home\User\ShortVideoController;
 use App\Http\Controllers\Api\Home\User\TipController;
-
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminSpecialtyController;
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminStatisticsController;
 use App\Http\Controllers\Api\GeneralHealthCategory\User\DoctorController;
@@ -34,8 +33,9 @@ use App\Http\Controllers\Api\GeneralHealthCategory\User\AppointmentController;
 use App\Http\Controllers\Api\GeneralHealthCategory\User\SpecialtyController;
 use App\Http\Controllers\Api\GeneralHealthCategory\User\HospitalController;
 use App\Http\Controllers\Api\GeneralHealthCategory\User\RatingHospitalAndDoctorController;
+use App\Http\Controllers\Api\MockPaymentController;
 use App\Http\Controllers\Api\PaymentController;
-
+use App\Http\Controllers\PaymobController;
 
 /*
 |-----------------------------------
@@ -53,7 +53,9 @@ Route::post('/login', [UserAuthController::class, 'login']);
 // Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
 // Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 Route::get('google/url', [SocialController::class, 'googleUrl']);
+Route::get('google/callback', [SocialController::class, 'googleCallback']);
 Route::post('google/login', [SocialController::class, 'googleLogin']);
+
 /*
 |-----------------------------------
 | Password Reset (OTP)
@@ -129,9 +131,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('ratings', [RatingHospitalAndDoctorController::class, 'store']);
     // Payments
     Route::prefix('payments')->group(function () {
-        Route::post('/', [PaymentController::class, 'process']);
-        Route::get('{id}', [PaymentController::class, 'show']);
-        Route::get('/', [PaymentController::class, 'index']);
+        // Mock Payment (بدون Paymob)
+        Route::post('/mock', [MockPaymentController::class, 'mockPayment']);
+        // // Paymob Callback 
+        // Route::post('/callback', [PaymentController::class, 'callback']);
+        // Route::post('/initiate', [PaymentController::class, 'initiate']);
+        // Route::post('/', [PaymentController::class, 'process']);
+        // Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
+        // Route::get('{id}', [PaymentController::class, 'show']);
+        // Route::get('/', [PaymentController::class, 'index']);
     });
 
     //////////////////////Epoisdes///////////////////////////
@@ -247,6 +255,7 @@ Route::prefix('admin')->group(function () {
         });
         // Payments Management
         Route::prefix('payments')->group(function () {
+            Route::get('statistics', [AdminPaymentController::class, 'statistics']);
             Route::get('/', [AdminPaymentController::class, 'index']);
             Route::get('{id}', [AdminPaymentController::class, 'show']);
         });

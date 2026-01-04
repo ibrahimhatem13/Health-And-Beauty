@@ -71,13 +71,13 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
         ]);
 
-        User::create([
-            'username' => 'ibrahim',
-            'email' => 'ibrahimhatem135@gmail.com',
-            'city_id' => 1,
-            'password' => Hash::make('123456'),
-            'role' => 'user',
-        ]);
+        // User::create([
+        //     'username' => 'ibrahim',
+        //     'email' => 'ibrahimhatem135@gmail.com',
+        //     'city_id' => 1,
+        //     'password' => Hash::make('123456'),
+        //     'role' => 'user',
+        // ]);
 
         $users = [];
         for ($i = 1; $i <= 5; $i++) {

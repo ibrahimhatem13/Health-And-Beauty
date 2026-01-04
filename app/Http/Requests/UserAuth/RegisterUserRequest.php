@@ -24,9 +24,9 @@ class RegisterUserRequest extends FormRequest
         return [
             'username' => 'required|string|min:3|max:255|unique:users,username|regex:/^[a-zA-Z0-9_\.]+$/',
             'email' => 'required|email|unique:users',
+            'phone' => 'nullable|string|unique:users',
             'password' => 'required|min:6|confirmed',
             'city_id' => 'required|exists:cities,id',
-
         ];
     }
     public function messages(): array

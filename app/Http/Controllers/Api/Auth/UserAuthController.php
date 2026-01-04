@@ -131,7 +131,7 @@ class UserAuthController extends Controller
     {
         $user = $request->user();
 
-        $data = $request->only(['name', 'phone']);
+        $data = $request->validated();
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);

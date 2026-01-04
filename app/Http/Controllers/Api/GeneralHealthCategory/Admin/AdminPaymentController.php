@@ -81,4 +81,63 @@ class AdminPaymentController extends Controller
             'data' => new PaymentResource($payment),
         ]);
     }
+
+    /**
+     * إحصائيات الدفعات
+     * GET /api/admin/payments/statistics
+     */
+    public function statistics(Request $request)
+    {
+        $dateFrom = $request->input('date_from', now()->startOfMonth());
+        $dateTo = $request->input('date_to', now()->endOfMonth());
+
+        $stats = [
+            'total_revenue' => Payment::where('status', 'completed')
+                ->whereBetween('created_at', [$dateFrom, $dateTo])
+                ->sum('amount'),
+            
+            'completed_payments' => Payment::where('status', 'completed')
+                ->whereBetween('created_at', [$dateFrom, $dateTo])
+                ->count(),
+            
+            'pending_payments' => Payment::where('status', 'pending')
+                ->whereBetween('created_at', [$dateFrom, $dateTo])
+                ->count(),
+            
+            'failed_payments' => Payment::where('status', 'failed')
+                ->whereBetween('created_at', [$dateFrom, $dateTo])
+                ->count(),
+            
+            'by_method' => [
+                'card' => Payment::where('status', 'completed')
+                    ->where('payment_method', 'card')
+                    ->whereBetween('created_at', [$dateFrom, $dateTo])
+                    ->sum('amount'),
+                'wallet' => Payment::where('status', 'completed')
+                    ->where('payment_method', 'wallet')
+                    ->whereBetween('created_at', [$dateFrom, $dateTo])
+                    ->sum('amount'),
+                'cash' => Payment::where('status', 'completed')
+                    ->where('payment_method', 'cash')
+                    ->whereBetween('created_at', [$dateFrom, $dateTo])
+                    ->sum('amount'),
+            ],
+            
+            'daily_revenue' => Payment::where('status', 'completed')
+                ->whereBetween('created_at', [$dateFrom, $dateTo])
+                ->selectRaw('DATE(created_at) as date, SUM(amount) as total')
+                ->groupBy('date')
+                ->orderBy('date')
+                ->get(),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $stats,
+            'period' => [
+                'from' => $dateFrom,
+                'to' => $dateTo,
+            ],
+        ]);
+    }
 }

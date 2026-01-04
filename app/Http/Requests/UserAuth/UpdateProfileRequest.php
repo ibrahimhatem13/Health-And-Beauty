@@ -17,7 +17,8 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'sometimes|string|max:255',
+            'username' => 'sometimes|string|max:255',
+            'email' => 'sometimes|email|max:255|unique:users,email,' . $this->user()->id,
             'phone' => 'sometimes|string|max:20|unique:users,phone,' . $this->user()->id,
             'city_id' => 'sometimes|exists:cities,id',
             'password' => 'nullable|string|min:8|confirmed',
