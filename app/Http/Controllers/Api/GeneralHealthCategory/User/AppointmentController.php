@@ -21,12 +21,38 @@ class AppointmentController extends Controller
      */
     public function index(Request $request)
     {
-        $appointments = Appointment::where('user_id', $request->user()->id)
-            ->with(['hospital', 'doctor', 'specialty', 'payment'])
-            ->latest()
-            ->paginate(10);
+        $query = Appointment::where('user_id', $request->user()->id)
+            ->with(['hospital.city', 'doctor', 'specialty', 'payment']);
 
-        return AppointmentResource::collection($appointments);
+        // فلتر حسب الحالة (دقيق - بدون إضافات)
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // فلتر حسب التاريخ
+        if ($request->filled('date_from')) {
+            $query->whereDate('appointment_date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('appointment_date', '<=', $request->date_to);
+        }
+
+        // الترتيب (الأحدث أولاً)
+        $appointments = $query->orderBy('appointment_date', 'desc')
+            ->orderBy('appointment_time', 'desc')
+            ->paginate($request->per_page ?? 10);
+
+        return response()->json([
+            'success' => true,
+            'data' => AppointmentResource::collection($appointments),
+            'meta' => [
+                'current_page' => $appointments->currentPage(),
+                'last_page' => $appointments->lastPage(),
+                'per_page' => $appointments->perPage(),
+                'total' => $appointments->total(),
+            ],
+        ]);
     }
 
     /**
