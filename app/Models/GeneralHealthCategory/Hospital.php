@@ -3,6 +3,7 @@
 namespace App\Models\GeneralHealthCategory;
 
 use App\Models\Home\City;
+use App\Models\Rating;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 

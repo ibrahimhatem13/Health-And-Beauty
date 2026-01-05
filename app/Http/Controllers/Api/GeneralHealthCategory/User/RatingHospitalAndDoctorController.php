@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Api\GeneralHealthCategory\User;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\GeneralHeathCategory\RatingHospitalAndDoctorResource;
+use App\Http\Resources\RatingResource ;
 use App\Models\GeneralHealthCategory\Appointment;
 use App\Models\GeneralHealthCategory\Doctor;
 use App\Models\GeneralHealthCategory\Hospital;
-use App\Models\GeneralHealthCategory\Rating;
+use App\Models\Rating;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -93,8 +93,8 @@ class RatingHospitalAndDoctorController extends Controller
                 'success' => true,
                 'message' => 'تم التقييم بنجاح',
                 'data' => [
-                    'hospital_rating' => new RatingHospitalAndDoctorResource($hospitalRating),
-                    'doctor_rating' => new RatingHospitalAndDoctorResource($doctorRating),
+                    'hospital_rating' => new RatingResource($hospitalRating),
+                    'doctor_rating' => new RatingResource($doctorRating),
                 ],
             ], 201);
         } catch (\Exception $e) {
@@ -121,7 +121,7 @@ class RatingHospitalAndDoctorController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => RatingHospitalAndDoctorResource::collection($ratings),
+            'data' => RatingResource::collection($ratings),
             'meta' => [
                 'current_page' => $ratings->currentPage(),
                 'last_page' => $ratings->lastPage(),
@@ -146,7 +146,7 @@ class RatingHospitalAndDoctorController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => RatingHospitalAndDoctorResource::collection($ratings),
+            'data' => RatingResource::collection($ratings),
             'meta' => [
                 'current_page' => $ratings->currentPage(),
                 'last_page' => $ratings->lastPage(),

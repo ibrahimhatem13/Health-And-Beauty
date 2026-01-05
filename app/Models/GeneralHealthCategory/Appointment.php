@@ -3,6 +3,7 @@
 namespace App\Models\GeneralHealthCategory;
 
 use App\Models\Payment;
+use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -58,9 +59,9 @@ class Appointment extends Model
         return $this->belongsTo(DoctorSchedule::class, 'doctor_schedule_id');
     }
 
-    public function rating()
+    public function ratings()
     {
-        return $this->hasOne(Rating::class);
+        return $this->morphMany(Rating::class, 'ratable');
     }
 
     public function payment()

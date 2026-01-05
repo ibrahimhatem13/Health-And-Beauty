@@ -6,6 +6,13 @@ use App\Http\Controllers\Api\Auth\UserAuthController;
 use App\Http\Controllers\Api\Auth\AdminAuthController;
 use App\Http\Controllers\Api\Auth\SocialAuthController;
 use App\Http\Controllers\API\Auth\SocialController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautyProductController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautySubcategoryController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBrandController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyBrandController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyProductController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyRatingController;
 use App\Http\Controllers\Api\Episodes\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\Episodes\Admin\AdminVideoController;
 use App\Http\Controllers\Api\Episodes\Admin\PresenterController;
@@ -79,15 +86,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::match(['put', 'post'], '/profile', [UserAuthController::class, 'updateProfile']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
     Route::delete('/delete-account', [UserAuthController::class, 'deleteAccount']);
-
     // Home
     Route::get('/home', [HomeController::class, 'index']);
     Route::get('/home/search', [HomeController::class, 'search']);
-
     // Banners
     Route::get('/banners', [BannerController::class, 'index']);
     Route::get('/banners/{id}', [BannerController::class, 'show']);
-
     //  SHORT VIDEOS
     Route::get('/short-videos', [ShortVideoController::class, 'index']);
     Route::get('/short-videos/{id}', [ShortVideoController::class, 'show']);
@@ -95,7 +99,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/short-videos/{id}/comment', [ShortVideoController::class, 'addComment']);
     Route::get('/short-videos/{id}/comments', [ShortVideoController::class, 'getComments']);
     Route::delete('/short-videos/comments/{id}', [ShortVideoController::class, 'deleteComment']);
-
     // TIPS
     Route::get('/tips', [TipController::class, 'index']);
     Route::get('/tips/{id}', [TipController::class, 'show']);
@@ -129,6 +132,29 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     // Ratings
     Route::post('ratings', [RatingHospitalAndDoctorController::class, 'store']);
+
+    ////////////////////// Beaty And Care Category /////////////////////////////
+    // Beauty & Care 
+    Route::prefix('beauty')->group(function () {
+        // Subcategories
+        Route::get('subcategories', [BeautyController::class, 'subcategories']);
+        Route::get('subcategories/{id}', [BeautyController::class, 'subcategoryDetails']);
+        Route::get('subcategories/{id}/products', [BeautyController::class, 'subcategoryProducts']);
+        // Brands
+        Route::get('brands', [BeautyBrandController::class, 'index']);
+        Route::get('brands/{id}', [BeautyBrandController::class, 'show']);
+        Route::get('brands/{id}/products', [BeautyBrandController::class, 'products']);
+        // Products
+        Route::get('products', [BeautyProductController::class, 'index']);
+        Route::get('products/new', [BeautyProductController::class, 'newProducts']);
+        Route::get('products/{id}', [BeautyProductController::class, 'show']);
+        // Ratings
+        Route::post('ratings', [BeautyRatingController::class, 'store']);
+        Route::put('ratings/{id}', [BeautyRatingController::class, 'update']);
+        Route::delete('ratings/{id}', [BeautyRatingController::class, 'destroy']);
+        Route::get('ratings/user-rating', [BeautyRatingController::class, 'getUserRating']);
+    });
+
     // Payments
     Route::prefix('payments')->group(function () {
         // Mock Payment (بدون Paymob)
@@ -253,6 +279,30 @@ Route::prefix('admin')->group(function () {
             Route::put('{id}/status', [AdminAppointmentController::class, 'updateStatus']);
             Route::delete('{id}', [AdminAppointmentController::class, 'destroy']);
         });
+
+        ////////////////////// Beaty And Care Category For admin /////////////////////////////
+        // Beauty & Care
+        Route::prefix('beauty')->group(function () {
+            // Subcategories CRUD
+            Route::get('/subcategories', [AdminBeautySubcategoryController::class, 'index']);
+            Route::post('/subcategories', [AdminBeautySubcategoryController::class, 'store']);
+            Route::get('/subcategories/{id}', [AdminBeautySubcategoryController::class, 'show']);
+            Route::match(['put', 'post'], '/subcategories/{id}', [AdminBeautySubcategoryController::class, 'update']);
+            Route::delete('/subcategories/{id}', [AdminBeautySubcategoryController::class, 'destroy']);
+            // Brands CRUD
+            Route::get('/brands', [AdminBrandController::class, 'index']);
+            Route::post('/brands', [AdminBrandController::class, 'store']);
+            Route::get('/brands/{id}', [AdminBrandController::class, 'show']);
+            Route::match(['put', 'post'], '/brands/{id}', [AdminBrandController::class, 'update']);
+            Route::delete('/brands/{id}', [AdminBrandController::class, 'destroy']);
+            // Products CRUD
+            Route::get('/products', [AdminBeautyProductController::class, 'index']);
+            Route::post('/products', [AdminBeautyProductController::class, 'store']);
+            Route::get('/products/{id}', [AdminBeautyProductController::class, 'show']);
+            Route::match(['put', 'post'], '/products/{id}', [AdminBeautyProductController::class, 'update']);
+            Route::delete('/products/{id}', [AdminBeautyProductController::class, 'destroy']);
+        });
+
         // Payments Management
         Route::prefix('payments')->group(function () {
             Route::get('statistics', [AdminPaymentController::class, 'statistics']);
