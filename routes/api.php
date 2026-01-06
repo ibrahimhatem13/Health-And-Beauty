@@ -9,10 +9,14 @@ use App\Http\Controllers\API\Auth\SocialController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautyProductController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautySubcategoryController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBrandController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminReviewVideoController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautyBannerController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyBannerController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyBrandController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyProductController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyRatingController;
+use App\Http\Controllers\Api\BeautyAndCareCategory\User\ReviewVideoController;
 use App\Http\Controllers\Api\Episodes\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\Episodes\Admin\AdminVideoController;
 use App\Http\Controllers\Api\Episodes\Admin\PresenterController;
@@ -136,6 +140,16 @@ Route::middleware('auth:sanctum')->group(function () {
     ////////////////////// Beaty And Care Category /////////////////////////////
     // Beauty & Care 
     Route::prefix('beauty')->group(function () {
+        // Banners
+        Route::get('/banners', [BeautyBannerController::class, 'index']);
+        Route::get('/banners/{id}', [BeautyBannerController::class, 'show']);
+        //  REVIEW VIDEOS
+        Route::get('/review-videos', [ReviewVideoController::class, 'index']);
+        Route::get('/review-videos/{id}', [ReviewVideoController::class, 'show']);
+        Route::post('/review-videos/{id}/react', [ReviewVideoController::class, 'toggleReaction']);
+        Route::post('/review-videos/{id}/comment', [ReviewVideoController::class, 'addComment']);
+        Route::get('/review-videos/{id}/comments', [ReviewVideoController::class, 'getComments']);
+        Route::delete('/review-videos/comment/{id}', [ReviewVideoController::class, 'deleteComment']);
         // Subcategories
         Route::get('subcategories', [BeautyController::class, 'subcategories']);
         Route::get('subcategories/{id}', [BeautyController::class, 'subcategoryDetails']);
@@ -202,26 +216,13 @@ Route::prefix('admin')->group(function () {
     // Admin Protected Routes
     Route::middleware(['auth:sanctum', 'admin'])->group(function () {
         Route::get('/dashboard', [AdminAuthController::class, 'dashboard']);
+        ////////////////////// Home ///////////////////////////
         // Categories CRUD
         Route::get('/categories', [AdminCategoryController::class, 'index']);
         Route::post('/categories', [AdminCategoryController::class, 'store']);
         Route::get('/categories/{id}', [AdminCategoryController::class, 'show']);
         Route::post('/categories/{id}', [AdminCategoryController::class, 'update']);
         Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy']);
-
-        //////////////////////Epoisdes///////////////////////////
-        // Videos CRUD
-        Route::get('/videos', [AdminVideoController::class, 'index']);
-        Route::post('/videos', [AdminVideoController::class, 'store']);
-        Route::get('/videos/{id}', [AdminVideoController::class, 'show']);
-        Route::match(['put', 'post'], '/videos/{id}', [AdminVideoController::class, 'update']);
-        Route::delete('/videos/{id}', [AdminVideoController::class, 'destroy']);
-        // Presenters CRUD
-        Route::get('/presenters', [PresenterController::class, 'index']);
-        Route::post('/presenters', [PresenterController::class, 'store']);
-        Route::get('/presenters/{id}', [PresenterController::class, 'show']);
-        Route::match(['put', 'post'], '/presenters/{id}', [PresenterController::class, 'update']);
-        Route::delete('/presenters/{id}', [PresenterController::class, 'destroy']);
         // Banners CRUD 
         Route::get('/banners', [AdminBannerController::class, 'index']);
         Route::post('/banners', [AdminBannerController::class, 'store']);
@@ -240,6 +241,20 @@ Route::prefix('admin')->group(function () {
         Route::get('/short-videos/{id}', [AdminShortVideoController::class, 'show']);
         Route::match(['put', 'post'], '/short-videos/{id}', [AdminShortVideoController::class, 'update']);
         Route::delete('/short-videos/{id}', [AdminShortVideoController::class, 'destroy']);
+
+        //////////////////////Epoisdes///////////////////////////
+        // Videos CRUD
+        Route::get('/videos', [AdminVideoController::class, 'index']);
+        Route::post('/videos', [AdminVideoController::class, 'store']);
+        Route::get('/videos/{id}', [AdminVideoController::class, 'show']);
+        Route::match(['put', 'post'], '/videos/{id}', [AdminVideoController::class, 'update']);
+        Route::delete('/videos/{id}', [AdminVideoController::class, 'destroy']);
+        // Presenters CRUD
+        Route::get('/presenters', [PresenterController::class, 'index']);
+        Route::post('/presenters', [PresenterController::class, 'store']);
+        Route::get('/presenters/{id}', [PresenterController::class, 'show']);
+        Route::match(['put', 'post'], '/presenters/{id}', [PresenterController::class, 'update']);
+        Route::delete('/presenters/{id}', [PresenterController::class, 'destroy']);
 
         //////////////////////General Health Category///////////////////////////
         // Statistics
@@ -285,6 +300,18 @@ Route::prefix('admin')->group(function () {
         ////////////////////// Beaty And Care Category For admin /////////////////////////////
         // Beauty & Care
         Route::prefix('beauty')->group(function () {
+            // Banners CRUD
+            Route::get('/banners', [AdminBeautyBannerController::class, 'index']);
+            Route::post('/banners', [AdminBeautyBannerController::class, 'store']);
+            Route::get('/banners/{id}', [AdminBeautyBannerController::class, 'show']);
+            Route::match(['put', 'post'], '/banners/{id}', [AdminBeautyBannerController::class, 'update']);
+            Route::delete('/banners/{id}', [AdminBeautyBannerController::class, 'destroy']);
+            // Short Videos CRUD 
+            Route::get('/review-videos', [AdminReviewVideoController::class, 'index']);
+            Route::post('/review-videos', [AdminReviewVideoController::class, 'store']);
+            Route::get('/review-videos/{id}', [AdminReviewVideoController::class, 'show']);
+            Route::match(['put', 'post'], '/review-videos/{id}', [AdminReviewVideoController::class, 'update']);
+            Route::delete('/review-videos/{id}', [AdminReviewVideoController::class, 'destroy']);
             // Subcategories CRUD
             Route::get('/subcategories', [AdminBeautySubcategoryController::class, 'index']);
             Route::post('/subcategories', [AdminBeautySubcategoryController::class, 'store']);

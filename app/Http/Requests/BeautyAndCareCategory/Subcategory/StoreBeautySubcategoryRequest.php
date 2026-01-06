@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\BeautyAndCareCategory;
+namespace App\Http\Requests\BeautyAndCareCategory\Subcategory;
 
 use Illuminate\Foundation\Http\FormRequest;
 

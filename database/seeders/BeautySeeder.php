@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\BeautyAndCareCategory\BeautyBanner;
 use App\Models\BeautyAndCareCategory\BeautySubcategory;
 use App\Models\BeautyAndCareCategory\Brand;
 use App\Models\BeautyAndCareCategory\BeautyProduct;
 use App\Models\BeautyAndCareCategory\ProductImage;
+use App\Models\BeautyAndCareCategory\ReviewVideo;
 use App\Models\Home\Category;
 use Illuminate\Database\Seeder;
 
@@ -18,6 +20,51 @@ class BeautySeeder extends Seeder
             'name' => 'الجمال والعناية',
             'slug' => 'al-jamal-wal3inaya',
             'image' => 'categories/beauty.jpg',
+            'order' => 2,
+        ]);
+
+        /**
+         * Review Videos
+         */
+        ReviewVideo::create([
+            'title' => 'مراجعة منتج للبشرة',
+            'thumbnail' => 'review_videos/thumb1.jpg',
+            'video_url' => 'review_videos/video1.mp4',
+            'duration' => 30,
+            'views_count' => 125908,
+            'reactions_count' => 5000,
+            'comments_count' => 100,
+            'is_active' => true,
+            'order' => 1,
+        ]);
+
+        ReviewVideo::create([
+            'title' => ' مراجعة منتج للشعر',
+            'thumbnail' => 'review_videos/thumb2.jpg',
+            'video_url' => 'review_videos/video2.mp4',
+            'duration' => 45,
+            'views_count' => 98000,
+            'reactions_count' => 4200,
+            'comments_count' => 80,
+            'is_active' => true,
+            'order' => 2,
+        ]);
+
+        // Banners
+        BeautyBanner::create([
+            'title' => 'تألقي بجمال أكبر وموفري المزيد',
+            'description' => 'من الخصومات',
+            'image' => 'banners/banner1.jpg', // ضع صورة تجريبية
+            'link' => '/offers',
+            'is_active' => true,
+            'order' => 1,
+        ]);
+        BeautyBanner::create([
+            'title' => 'عروض حصرية على منتجات العناية',
+            'description' => 'خصومات تصل إلى',
+            'image' => 'banners/banner2.jpg',
+            'link' => '/shop',
+            'is_active' => true,
             'order' => 2,
         ]);
 
