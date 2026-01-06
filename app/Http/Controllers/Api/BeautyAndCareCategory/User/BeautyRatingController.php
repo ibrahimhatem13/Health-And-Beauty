@@ -114,9 +114,9 @@ class BeautyRatingController extends Controller
     /**
      * الحصول على تقييمات منتج
      */
-    public function productRatings($slug): JsonResponse
+    public function productRatings($id): JsonResponse
     {
-        $product = BeautyProduct::where('slug', $slug)->firstOrFail();
+        $product = BeautyProduct::where('id', $id)->firstOrFail();
 
         $ratings = $product->ratings()
             ->with('user')
@@ -143,9 +143,9 @@ class BeautyRatingController extends Controller
     /**
      * الحصول على تقييمات شركة
      */
-    public function brandRatings($slug): JsonResponse
+    public function brandRatings($id): JsonResponse
     {
-        $brand = Brand::where('slug', $slug)->firstOrFail();
+        $brand = Brand::where('id', $id)->firstOrFail();
 
         $ratings = $brand->ratings()
             ->with('user')

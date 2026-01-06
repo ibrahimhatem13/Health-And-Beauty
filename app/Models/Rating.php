@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\GeneralHealthCategory\Appointment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ class Rating extends Model
 
     protected $fillable = [
         'user_id',
+        'appointment_id',
         'ratable_type',
         'ratable_id',
         'rating',
@@ -23,6 +25,10 @@ class Rating extends Model
         'rating' => 'integer',
     ];
 
+    public function appointment(): BelongsTo
+    {
+        return $this->belongsTo(Appointment::class);
+    }
     /**
      * علاقة بـ User
      */

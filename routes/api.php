@@ -151,6 +151,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // Ratings
         Route::post('ratings', [BeautyRatingController::class, 'store']);
         Route::put('ratings/{id}', [BeautyRatingController::class, 'update']);
+        Route::get('ratings/product/{id}', [BeautyRatingController::class, 'productRatings']);
+        Route::get('ratings/brand/{id}', [BeautyRatingController::class, 'brandRatings']);
         Route::delete('ratings/{id}', [BeautyRatingController::class, 'destroy']);
         Route::get('ratings/user-rating', [BeautyRatingController::class, 'getUserRating']);
     });

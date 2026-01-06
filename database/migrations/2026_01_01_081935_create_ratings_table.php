@@ -7,10 +7,11 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {   
+    {
         Schema::create('ratings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('appointment_id')->nullable()->constrained('appointments')->onDelete('cascade');
             $table->morphs('ratable'); // ratable_type, ratable_id (Hospital or Doctor)
             $table->unsignedTinyInteger('rating'); // 1-5
             $table->text('comment')->nullable();

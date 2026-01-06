@@ -18,6 +18,7 @@ class RatingResource  extends JsonResource
                 'username' => $this->user->username,
             ],
             'ratable_type' => class_basename($this->ratable_type),
+            'ratable_id' => $this->ratable_id,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'created_at_human' => $this->created_at->diffForHumans(),
         ];
