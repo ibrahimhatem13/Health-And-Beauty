@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\Auth\UserAuthController;
 use App\Http\Controllers\Api\Auth\AdminAuthController;
-use App\Http\Controllers\Api\Auth\SocialAuthController;
 use App\Http\Controllers\API\Auth\SocialController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautyProductController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\Admin\AdminBeautySubcategoryController;
@@ -58,14 +57,12 @@ Route::post('/register', [UserAuthController::class, 'register']);
 // Route::post('/verify-email', [UserAuthController::class, 'verifyEmail']);
 // Route::post('resend-otp', [UserAuthController::class, 'resendOtp']);
 Route::post('/login', [UserAuthController::class, 'login']);
-// Route::post('/auth/google', [SocialAuthController::class, 'googleLogin']);
-// Route::post('/auth/apple', [SocialAuthController::class, 'appleLogin']);
-// Route::post('/auth/google/verify', [SocialAuthController::class, 'verifyIdToken']);
-// Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
-// Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
-Route::get('google/url', [SocialController::class, 'googleUrl']);
-Route::get('google/callback', [SocialController::class, 'googleCallback']);
-Route::post('google/login', [SocialController::class, 'googleLogin']);
+// Google login
+Route::prefix('google')->group(function () {
+    Route::get('/url', [SocialController::class, 'googleUrl']);
+    Route::get('/callback', [SocialController::class, 'googleCallback']);
+    Route::post('/login', [SocialController::class, 'googleLogin']);
+});
 
 /*
 |-----------------------------------
@@ -85,44 +82,59 @@ Route::prefix('auth')->group(function () {
 */
 Route::middleware('auth:sanctum')->group(function () {
     // User Profile
-    Route::get('/profile', [UserAuthController::class, 'profile']);
-    // Route::put('/profile', [UserAuthController::class, 'updateProfile']);
-    Route::match(['put', 'post'], '/profile', [UserAuthController::class, 'updateProfile']);
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [UserAuthController::class, 'profile']);
+        Route::match(['put', 'post'], '/', [UserAuthController::class, 'updateProfile']);
+    });
     Route::post('/logout', [UserAuthController::class, 'logout']);
     Route::delete('/delete-account', [UserAuthController::class, 'deleteAccount']);
     // Home
-    Route::get('/home', [HomeController::class, 'index']);
-    Route::get('/home/search', [HomeController::class, 'search']);
+    Route::prefix('home')->group(function () {
+        Route::get('/', [HomeController::class, 'index']);
+        Route::get('/search', [HomeController::class, 'search']);
+    });
     // Banners
-    Route::get('/banners', [BannerController::class, 'index']);
-    Route::get('/banners/{id}', [BannerController::class, 'show']);
+    Route::prefix('banners')->group(function () {
+        Route::get('/', [BannerController::class, 'index']);
+        Route::get('/{id}', [BannerController::class, 'show']);
+    });
     //  SHORT VIDEOS
-    Route::get('/short-videos', [ShortVideoController::class, 'index']);
-    Route::get('/short-videos/{id}', [ShortVideoController::class, 'show']);
-    Route::post('/short-videos/{id}/react', [ShortVideoController::class, 'toggleReaction']);
-    Route::post('/short-videos/{id}/comment', [ShortVideoController::class, 'addComment']);
-    Route::get('/short-videos/{id}/comments', [ShortVideoController::class, 'getComments']);
-    Route::delete('/short-videos/comments/{id}', [ShortVideoController::class, 'deleteComment']);
+    Route::prefix('short-videos')->group(function () {
+        Route::get('', [ShortVideoController::class, 'index']);
+        Route::get('/{id}', [ShortVideoController::class, 'show']);
+        Route::post('/{id}/react', [ShortVideoController::class, 'toggleReaction']);
+        Route::post('/{id}/comment', [ShortVideoController::class, 'addComment']);
+        Route::get('/{id}/comments', [ShortVideoController::class, 'getComments']);
+        Route::delete('/comments/{id}', [ShortVideoController::class, 'deleteComment']);
+    });
     // TIPS
-    Route::get('/tips', [TipController::class, 'index']);
-    Route::get('/tips/{id}', [TipController::class, 'show']);
+    Route::prefix('tips')->group(function () {
+        Route::get('/', [TipController::class, 'index']);
+        Route::get('/{id}', [TipController::class, 'show']);
+    });
 
     ////////////////////// General Health Category /////////////////////////////
     // Specialties
-    Route::get('specialties', [SpecialtyController::class, 'index']);
-    Route::get('specialties/{id}', [SpecialtyController::class, 'show']);
+    Route::prefix('specialties')->group(function () {
+        Route::get('/', [SpecialtyController::class, 'index']);
+        Route::get('/{id}', [SpecialtyController::class, 'show']);
+    });
     // Hospitals
-    Route::get('hospitals', [HospitalController::class, 'index']);
-    Route::get('hospitals/type/hospitals', [HospitalController::class, 'hospitals']);
-    Route::get('hospitals/type/clinics', [HospitalController::class, 'clinics']);
-    Route::get('hospitals/{id}', [HospitalController::class, 'show']);
-    Route::get('hospitals/{id}/favorite', [HospitalController::class, 'toggleFavorite']);
-    Route::get('hospitals/{id}/ratings', [RatingHospitalAndDoctorController::class, 'hospitalRatings']);
+    Route::prefix('hospitals')->group(function () {
+        Route::get('/', [HospitalController::class, 'index']);
+        Route::get('/type/hospitals', [HospitalController::class, 'hospitals']);
+        Route::get('/type/clinics', [HospitalController::class, 'clinics']);
+        Route::get('/{id}', [HospitalController::class, 'show']);
+        Route::get('/{id}/favorite', [HospitalController::class, 'toggleFavorite']);
+        Route::get('/{id}/ratings', [RatingHospitalAndDoctorController::class, 'hospitalRatings']);
+    });
     // Doctors
-    Route::get('doctors', [DoctorController::class, 'index']);
-    Route::get('doctors/{id}', [DoctorController::class, 'show']);
-    Route::get('doctors/{id}/schedules', [DoctorController::class, 'schedules']);
-    Route::get('doctors/{id}/ratings', [RatingHospitalAndDoctorController::class, 'doctorRatings']);
+    Route::prefix('doctors')->group(function () {
+        Route::get('/', [DoctorController::class, 'index']);
+        Route::get('/{id}', [DoctorController::class, 'show']);
+        Route::get('/{id}/schedules', [DoctorController::class, 'schedules']);
+        Route::get('/{id}/ratings', [RatingHospitalAndDoctorController::class, 'doctorRatings']);
+    });
     // Cities
     Route::get('cities', [CityController::class, 'index']);
     // Appointments
@@ -136,6 +148,18 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     // Ratings
     Route::post('ratings', [RatingHospitalAndDoctorController::class, 'store']);
+    // Payments
+    Route::prefix('payments')->group(function () {
+        // Mock Payment (بدون Paymob)
+        Route::post('/mock', [MockPaymentController::class, 'mockPayment']);
+        // // Paymob Callback 
+        // Route::post('/callback', [PaymentController::class, 'callback']);
+        // Route::post('/initiate', [PaymentController::class, 'initiate']);
+        // Route::post('/', [PaymentController::class, 'process']);
+        // Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
+        // Route::get('{id}', [PaymentController::class, 'show']);
+        // Route::get('/', [PaymentController::class, 'index']);
+    });
 
     ////////////////////// Beaty And Care Category /////////////////////////////
     // Beauty & Care 
@@ -171,37 +195,28 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('ratings/user-rating', [BeautyRatingController::class, 'getUserRating']);
     });
 
-    // Payments
-    Route::prefix('payments')->group(function () {
-        // Mock Payment (بدون Paymob)
-        Route::post('/mock', [MockPaymentController::class, 'mockPayment']);
-        // // Paymob Callback 
-        // Route::post('/callback', [PaymentController::class, 'callback']);
-        // Route::post('/initiate', [PaymentController::class, 'initiate']);
-        // Route::post('/', [PaymentController::class, 'process']);
-        // Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
-        // Route::get('{id}', [PaymentController::class, 'show']);
-        // Route::get('/', [PaymentController::class, 'index']);
-    });
-
     //////////////////////Epoisdes///////////////////////////
     // Categories
-    Route::get('/categories', [CategoryController::class, 'index']);
-    Route::get('/categories-with-videos', [CategoryController::class, 'categoriesWithVideos']);
-    Route::get('/categories/{id}', [CategoryController::class, 'show']);
-    Route::get('/categories/{id}/videos', [CategoryController::class, 'videos']);
+    Route::prefix('categories')->group(function () {
+        Route::get('/', [CategoryController::class, 'index']);
+        Route::get('/categories-with-videos', [CategoryController::class, 'categoriesWithVideos']);
+        Route::get('/{id}', [CategoryController::class, 'show']);
+        Route::get('/{id}/videos', [CategoryController::class, 'videos']);
+    });
     // Videos
-    Route::get('/videos', [VideoController::class, 'index']);
-    Route::get('/videos/continue-watching', [VideoController::class, 'continueWatching']);
-    Route::get('/videos/{id}', [VideoController::class, 'show']);
-    // Progress
-    Route::post('/videos/{id}/progress', [ProgressController::class, 'updateProgress']);
-    Route::get('/videos/{id}/progress', [ProgressController::class, 'getProgress']);
-    // Like
-    Route::post('/videos/{id}/like', [LikeController::class, 'toggleLike']);
-    // Rating
-    Route::post('/videos/{id}/rate', [RatingController::class, 'rateVideo']);
-    Route::get('/videos/{id}/rating', [RatingController::class, 'getUserRating']);
+    Route::prefix('videos')->group(function () {
+        Route::get('', [VideoController::class, 'index']);
+        Route::get('/continue-watching', [VideoController::class, 'continueWatching']);
+        Route::get('/{id}', [VideoController::class, 'show']);
+        // Progress
+        Route::post('/{id}/progress', [ProgressController::class, 'updateProgress']);
+        Route::get('/{id}/progress', [ProgressController::class, 'getProgress']);
+        // Like
+        Route::post('/{id}/like', [LikeController::class, 'toggleLike']);
+        // Rating
+        Route::post('/{id}/rate', [RatingController::class, 'rateVideo']);
+        Route::get('/{id}/rating', [RatingController::class, 'getUserRating']);
+    });
 });
 
 /*
@@ -218,43 +233,55 @@ Route::prefix('admin')->group(function () {
         Route::get('/dashboard', [AdminAuthController::class, 'dashboard']);
         ////////////////////// Home ///////////////////////////
         // Categories CRUD
-        Route::get('/categories', [AdminCategoryController::class, 'index']);
-        Route::post('/categories', [AdminCategoryController::class, 'store']);
-        Route::get('/categories/{id}', [AdminCategoryController::class, 'show']);
-        Route::post('/categories/{id}', [AdminCategoryController::class, 'update']);
-        Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy']);
+        Route::prefix('categories')->group(function () {
+            Route::get('/', [AdminCategoryController::class, 'index']);
+            Route::post('/', [AdminCategoryController::class, 'store']);
+            Route::get('{id}', [AdminCategoryController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [AdminCategoryController::class, 'update']);
+            Route::delete('{id}', [AdminCategoryController::class, 'destroy']);
+        });
         // Banners CRUD 
-        Route::get('/banners', [AdminBannerController::class, 'index']);
-        Route::post('/banners', [AdminBannerController::class, 'store']);
-        Route::get('/banners/{id}', [AdminBannerController::class, 'show']);
-        Route::match(['put', 'post'], '/banners/{id}', [AdminBannerController::class, 'update']);
-        Route::delete('/banners/{id}', [AdminBannerController::class, 'destroy']);
+        Route::prefix('banners')->group(function () {
+            Route::get('/', [AdminBannerController::class, 'index']);
+            Route::post('/', [AdminBannerController::class, 'store']);
+            Route::get('{id}', [AdminBannerController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [AdminBannerController::class, 'update']);
+            Route::delete('{id}', [AdminBannerController::class, 'destroy']);
+        });
         // Tips CRUD 
-        Route::get('/tips', [AdminTipController::class, 'index']);
-        Route::post('/tips', [AdminTipController::class, 'store']);
-        Route::get('/tips/{id}', [AdminTipController::class, 'show']);
-        Route::match(['put', 'post'], '/tips/{id}', [AdminTipController::class, 'update']);
-        Route::delete('/tips/{id}', [AdminTipController::class, 'destroy']);
+        Route::prefix('tips')->group(function () {
+            Route::get('/', [AdminTipController::class, 'index']);
+            Route::post('/', [AdminTipController::class, 'store']);
+            Route::get('{id}', [AdminTipController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [AdminTipController::class, 'update']);
+            Route::delete('{id}', [AdminTipController::class, 'destroy']);
+        });
         // Short Videos CRUD 
-        Route::get('/short-videos', [AdminShortVideoController::class, 'index']);
-        Route::post('/short-videos', [AdminShortVideoController::class, 'store']);
-        Route::get('/short-videos/{id}', [AdminShortVideoController::class, 'show']);
-        Route::match(['put', 'post'], '/short-videos/{id}', [AdminShortVideoController::class, 'update']);
-        Route::delete('/short-videos/{id}', [AdminShortVideoController::class, 'destroy']);
+        Route::prefix('short-videos')->group(function () {
+            Route::get('/', [AdminShortVideoController::class, 'index']);
+            Route::post('/', [AdminShortVideoController::class, 'store']);
+            Route::get('{id}', [AdminShortVideoController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [AdminShortVideoController::class, 'update']);
+            Route::delete('{id}', [AdminShortVideoController::class, 'destroy']);
+        });
 
         //////////////////////Epoisdes///////////////////////////
         // Videos CRUD
-        Route::get('/videos', [AdminVideoController::class, 'index']);
-        Route::post('/videos', [AdminVideoController::class, 'store']);
-        Route::get('/videos/{id}', [AdminVideoController::class, 'show']);
-        Route::match(['put', 'post'], '/videos/{id}', [AdminVideoController::class, 'update']);
-        Route::delete('/videos/{id}', [AdminVideoController::class, 'destroy']);
+        Route::prefix('videos')->group(function () {
+            Route::get('/', [AdminVideoController::class, 'index']);
+            Route::post('/', [AdminVideoController::class, 'store']);
+            Route::get('{id}', [AdminVideoController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [AdminVideoController::class, 'update']);
+            Route::delete('{id}', [AdminVideoController::class, 'destroy']);
+        });
         // Presenters CRUD
-        Route::get('/presenters', [PresenterController::class, 'index']);
-        Route::post('/presenters', [PresenterController::class, 'store']);
-        Route::get('/presenters/{id}', [PresenterController::class, 'show']);
-        Route::match(['put', 'post'], '/presenters/{id}', [PresenterController::class, 'update']);
-        Route::delete('/presenters/{id}', [PresenterController::class, 'destroy']);
+        Route::prefix('presenters')->group(function () {
+            Route::get('/', [PresenterController::class, 'index']);
+            Route::post('/', [PresenterController::class, 'store']);
+            Route::get('{id}', [PresenterController::class, 'show']);
+            Route::match(['put', 'post'], '{id}', [PresenterController::class, 'update']);
+            Route::delete('{id}', [PresenterController::class, 'destroy']);
+        });
 
         //////////////////////General Health Category///////////////////////////
         // Statistics
@@ -296,7 +323,12 @@ Route::prefix('admin')->group(function () {
             Route::put('{id}/status', [AdminAppointmentController::class, 'updateStatus']);
             Route::delete('{id}', [AdminAppointmentController::class, 'destroy']);
         });
-
+        // Payments Management
+        Route::prefix('payments')->group(function () {
+            Route::get('statistics', [AdminPaymentController::class, 'statistics']);
+            Route::get('/', [AdminPaymentController::class, 'index']);
+            Route::get('{id}', [AdminPaymentController::class, 'show']);
+        });
         ////////////////////// Beaty And Care Category For admin /////////////////////////////
         // Beauty & Care
         Route::prefix('beauty')->group(function () {
@@ -330,13 +362,6 @@ Route::prefix('admin')->group(function () {
             Route::get('/products/{id}', [AdminBeautyProductController::class, 'show']);
             Route::match(['put', 'post'], '/products/{id}', [AdminBeautyProductController::class, 'update']);
             Route::delete('/products/{id}', [AdminBeautyProductController::class, 'destroy']);
-        });
-
-        // Payments Management
-        Route::prefix('payments')->group(function () {
-            Route::get('statistics', [AdminPaymentController::class, 'statistics']);
-            Route::get('/', [AdminPaymentController::class, 'index']);
-            Route::get('{id}', [AdminPaymentController::class, 'show']);
         });
     });
 });
