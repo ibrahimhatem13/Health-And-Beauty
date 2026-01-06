@@ -153,7 +153,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // Mock Payment (بدون Paymob)
         Route::post('/mock', [MockPaymentController::class, 'mockPayment']);
         // // Paymob Callback 
-        // Route::post('/callback', [PaymentController::class, 'callback']);
+        Route::post('/process', [PaymentController::class, 'paymentProcess']);
+        Route::match(['GET', 'POST'], '/callback', [PaymentController::class, 'callBack']);
         // Route::post('/initiate', [PaymentController::class, 'initiate']);
         // Route::post('/', [PaymentController::class, 'process']);
         // Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
