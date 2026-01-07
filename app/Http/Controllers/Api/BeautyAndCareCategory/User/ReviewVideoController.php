@@ -65,7 +65,7 @@ class ReviewVideoController extends Controller
                 // إلغاء الريأكت
                 $reaction->delete();
                 $video->decrement('reactions_count');
-                
+
                 return response()->json([
                     'success' => true,
                     'message' => 'تم إلغاء التفاعل',
@@ -77,7 +77,7 @@ class ReviewVideoController extends Controller
             } else {
                 // تغيير نوع الريأكت
                 $reaction->update(['type' => $request->type]);
-                
+
                 return response()->json([
                     'success' => true,
                     'message' => 'تم تغيير التفاعل',
@@ -200,8 +200,9 @@ class ReviewVideoController extends Controller
 
         $video = $comment->reviewVideo;
         $comment->delete();
-        $video->decrement('comments_count');
-
+        if ($video) {
+            $video->decrement('comments_count');
+        }
         return response()->json([
             'success' => true,
             'message' => 'تم حذف التعليق بنجاح',

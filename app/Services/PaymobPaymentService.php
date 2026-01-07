@@ -134,7 +134,16 @@ class PaymobPaymentService extends BasePaymentService implements PaymentGatewayI
     public function callBack(Request $request): bool
     {
         $response = $request->all();
+        
+        // Fallback — لو فاضي جرّب JSON يدويًا
+        if (empty($response)) {
+            $raw = $request->getContent();
+            $decoded = json_decode($raw, true);
 
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $response = $decoded;
+            }
+        }
         // حفظ الاستجابة الكاملة
         Storage::put('paymob_response_' . time() . '.json', json_encode($response, JSON_PRETTY_PRINT));
 

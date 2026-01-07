@@ -17,6 +17,16 @@ class SpecialtyController extends Controller
     {
         $specialties = Specialty::active()->orderBy('order')->get();
 
+        // filter by type
+        if (request()->filled('type')) {
+            $specialties = $specialties->where('type', request()->type);
+        }
+
+        // search
+        if (request()->filled('search')) {
+            $specialties = $specialties->where('name', 'like', '%' . request()->search . '%');
+        }
+
         return SpecialtyResource::collection($specialties);
     }
 

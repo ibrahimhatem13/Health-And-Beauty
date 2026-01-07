@@ -24,6 +24,10 @@ use App\Http\Controllers\Api\Episodes\User\LikeController;
 use App\Http\Controllers\Api\Episodes\User\ProgressController;
 use App\Http\Controllers\Api\Episodes\User\RatingController;
 use App\Http\Controllers\Api\Episodes\User\VideoController;
+use App\Http\Controllers\Api\FashionAndEleganceCategory\Admin\AdminFashionBannerController;
+use App\Http\Controllers\Api\FashionAndEleganceCategory\Admin\AdminFashionShortVideoController;
+use App\Http\Controllers\Api\FashionAndEleganceCategory\User\FashionBannerController;
+use App\Http\Controllers\Api\FashionAndEleganceCategory\User\FashionShortVideoController;
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminAppointmentController;
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminDoctorController;
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminHospitalController;
@@ -81,6 +85,10 @@ Route::prefix('auth')->group(function () {
 | Authenticated User Routes
 |-----------------------------------
 */
+
+Route::match(['GET', 'POST'], 'payments/callback', [PaymentController::class, 'callBack']);
+Route::get('payments/payment-success', [PaymentController::class, 'success'])->name('payment.success');
+Route::get('payments/payment-failed', [PaymentController::class, 'failed'])->name('payment.failed');
 Route::middleware('auth:sanctum')->group(function () {
     // User Profile
     Route::prefix('profile')->group(function () {
@@ -158,9 +166,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [PaymentController::class, 'index']);
         Route::get('{id}', [PaymentController::class, 'show']);
         Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
-        Route::match(['GET', 'POST'], '/callback', [PaymentController::class, 'callBack']);
-        Route::get('payment-success', [PaymentController::class, 'success'])->name('payment.success');
-        Route::get('payment-failed', [PaymentController::class, 'failed'])->name('payment.failed');
     });
     // Route::prefix('payments')->group(function () {
     //     // // Paymob 
@@ -177,36 +182,65 @@ Route::middleware('auth:sanctum')->group(function () {
     // Beauty & Care 
     Route::prefix('beauty')->group(function () {
         // Banners
-        Route::get('/banners', [BeautyBannerController::class, 'index']);
-        Route::get('/banners/{id}', [BeautyBannerController::class, 'show']);
+        Route::prefix('banners')->group(function () {
+            Route::get('/', [BeautyBannerController::class, 'index']);
+            Route::get('/{id}', [BeautyBannerController::class, 'show']);
+        });
         //  REVIEW VIDEOS
-        Route::get('/review-videos', [ReviewVideoController::class, 'index']);
-        Route::get('/review-videos/{id}', [ReviewVideoController::class, 'show']);
-        Route::post('/review-videos/{id}/react', [ReviewVideoController::class, 'toggleReaction']);
-        Route::post('/review-videos/{id}/comment', [ReviewVideoController::class, 'addComment']);
-        Route::get('/review-videos/{id}/comments', [ReviewVideoController::class, 'getComments']);
-        Route::delete('/review-videos/comment/{id}', [ReviewVideoController::class, 'deleteComment']);
+        Route::prefix('review-videos')->group(function () {
+            Route::get('/', [ReviewVideoController::class, 'index']);
+            Route::get('/{id}', [ReviewVideoController::class, 'show']);
+            Route::post('/{id}/react', [ReviewVideoController::class, 'toggleReaction']);
+            Route::post('/{id}/comment', [ReviewVideoController::class, 'addComment']);
+            Route::get('/{id}/comments', [ReviewVideoController::class, 'getComments']);
+            Route::delete('/comment/{id}', [ReviewVideoController::class, 'deleteComment']);
+        });
         // Subcategories
-        Route::get('subcategories', [BeautyController::class, 'subcategories']);
-        Route::get('subcategories/{id}', [BeautyController::class, 'subcategoryDetails']);
-        Route::get('subcategories/{id}/products', [BeautyController::class, 'subcategoryProducts']);
+        Route::prefix('subcategories')->group(function () {
+            Route::get('/', [BeautyController::class, 'subcategories']);
+            Route::get('/{id}', [BeautyController::class, 'subcategoryDetails']);
+            Route::get('/{id}/products', [BeautyController::class, 'subcategoryProducts']);
+        });
         // Brands
-        Route::get('brands', [BeautyBrandController::class, 'index']);
-        Route::get('brands/{id}', [BeautyBrandController::class, 'show']);
-        Route::get('brands/{id}/products', [BeautyBrandController::class, 'products']);
+        Route::prefix('brands')->group(function () {
+            Route::get('/', [BeautyBrandController::class, 'index']);
+            Route::get('/{id}', [BeautyBrandController::class, 'show']);
+            Route::get('/{id}/products', [BeautyBrandController::class, 'products']);
+        });
         // Products
-        Route::get('products', [BeautyProductController::class, 'index']);
-        Route::get('products/new', [BeautyProductController::class, 'newProducts']);
-        Route::get('products/{id}', [BeautyProductController::class, 'show']);
+        Route::prefix('products')->group(function () {
+            Route::get('/', [BeautyProductController::class, 'index']);
+            Route::get('/new', [BeautyProductController::class, 'newProducts']);
+            Route::get('/{id}', [BeautyProductController::class, 'show']);
+        });
         // Ratings
-        Route::post('ratings', [BeautyRatingController::class, 'store']);
-        Route::put('ratings/{id}', [BeautyRatingController::class, 'update']);
-        Route::get('ratings/product/{id}', [BeautyRatingController::class, 'productRatings']);
-        Route::get('ratings/brand/{id}', [BeautyRatingController::class, 'brandRatings']);
-        Route::delete('ratings/{id}', [BeautyRatingController::class, 'destroy']);
-        Route::get('ratings/user-rating', [BeautyRatingController::class, 'getUserRating']);
+        Route::prefix('ratings')->group(function () {
+            Route::post('/', [BeautyRatingController::class, 'store']);
+            Route::put('/{id}', [BeautyRatingController::class, 'update']);
+            Route::get('/product/{id}', [BeautyRatingController::class, 'productRatings']);
+            Route::get('/brand/{id}', [BeautyRatingController::class, 'brandRatings']);
+            Route::delete('/{id}', [BeautyRatingController::class, 'destroy']);
+            Route::get('/user-rating', [BeautyRatingController::class, 'getUserRating']);
+        });
     });
 
+    ////////////////////// Fashion And Elegance Category ///////////////////////////////
+    Route::prefix('fashion')->group(function () {
+        // Banners
+        Route::prefix('banners')->group(function () {
+            Route::get('/', [FashionBannerController::class, 'index']);
+            Route::get('/{id}', [FashionBannerController::class, 'show']);
+        });
+        // Short Videos
+        Route::prefix('short-videos')->group(function () {
+            Route::get('/', [FashionShortVideoController::class, 'index']);
+            Route::get('/{id}', [FashionShortVideoController::class, 'show']);
+            Route::post('/{id}/react', [FashionShortVideoController::class, 'toggleReaction']);
+            Route::post('/{id}/comment', [FashionShortVideoController::class, 'addComment']);
+            Route::get('/{id}/comments', [FashionShortVideoController::class, 'getComments']);
+            Route::delete('/comment/{id}', [FashionShortVideoController::class, 'deleteComment']);
+        });
+    });
     //////////////////////Epoisdes///////////////////////////
     // Categories
     Route::prefix('categories')->group(function () {
@@ -362,6 +396,44 @@ Route::prefix('admin')->group(function () {
             Route::get('/subcategories/{id}', [AdminBeautySubcategoryController::class, 'show']);
             Route::match(['put', 'post'], '/subcategories/{id}', [AdminBeautySubcategoryController::class, 'update']);
             Route::delete('/subcategories/{id}', [AdminBeautySubcategoryController::class, 'destroy']);
+            // Brands CRUD
+            Route::get('/brands', [AdminBrandController::class, 'index']);
+            Route::post('/brands', [AdminBrandController::class, 'store']);
+            Route::get('/brands/{id}', [AdminBrandController::class, 'show']);
+            Route::match(['put', 'post'], '/brands/{id}', [AdminBrandController::class, 'update']);
+            Route::delete('/brands/{id}', [AdminBrandController::class, 'destroy']);
+            // Products CRUD
+            Route::get('/products', [AdminBeautyProductController::class, 'index']);
+            Route::post('/products', [AdminBeautyProductController::class, 'store']);
+            Route::get('/products/{id}', [AdminBeautyProductController::class, 'show']);
+            Route::match(['put', 'post'], '/products/{id}', [AdminBeautyProductController::class, 'update']);
+            Route::delete('/products/{id}', [AdminBeautyProductController::class, 'destroy']);
+        });
+
+        ////////////////////// Fashion And Elegance Category For admin /////////////////////////////
+        Route::prefix('fashion')->group(function () {
+            // Banners CRUD
+            Route::prefix('banners')->group(function () {
+                Route::get('/', [AdminFashionBannerController::class, 'index']);
+                Route::post('/', [AdminFashionBannerController::class, 'store']);
+                Route::get('/{id}', [AdminFashionBannerController::class, 'show']);
+                Route::match(['put', 'post'], '/{id}', [AdminFashionBannerController::class, 'update']);
+                Route::delete('/{id}', [AdminFashionBannerController::class, 'destroy']);
+            });
+            // Short Videos CRUD 
+            Route::prefix('short-videos')->group(function () {
+                Route::get('/', [AdminFashionShortVideoController::class, 'index']);
+                Route::post('/', [AdminFashionShortVideoController::class, 'store']);
+                Route::get('/{id}', [AdminFashionShortVideoController::class, 'show']);
+                Route::match(['put', 'post'], '/{id}', [AdminFashionShortVideoController::class, 'update']);
+                Route::delete('/{id}', [AdminFashionShortVideoController::class, 'destroy']);
+            });
+            // Subcategories CRUD
+            // Route::get('/subcategories', [AdminBeautySubcategoryController::class, 'index']);
+            // Route::post('/subcategories', [AdminBeautySubcategoryController::class, 'store']);
+            // Route::get('/subcategories/{id}', [AdminBeautySubcategoryController::class, 'show']);
+            // Route::match(['put', 'post'], '/subcategories/{id}', [AdminBeautySubcategoryController::class, 'update']);
+            // Route::delete('/subcategories/{id}', [AdminBeautySubcategoryController::class, 'destroy']);
             // Brands CRUD
             Route::get('/brands', [AdminBrandController::class, 'index']);
             Route::post('/brands', [AdminBrandController::class, 'store']);

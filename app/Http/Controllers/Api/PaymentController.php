@@ -52,6 +52,13 @@ class PaymentController extends Controller
         if ($success) {
             return redirect()->route('payment.success');
         }
+        // if ($success) {
+        //     return response()->json([
+        //         'success' => true,
+        //         'message' => 'تم دفع الحجز بنجاح',
+        //         'data' => $request->all(),
+        //     ]);
+        // }
 
         return redirect()->route('payment.failed');
     }
