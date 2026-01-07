@@ -45,6 +45,7 @@ use App\Http\Controllers\Api\GeneralHealthCategory\User\HospitalController;
 use App\Http\Controllers\Api\GeneralHealthCategory\User\RatingHospitalAndDoctorController;
 use App\Http\Controllers\Api\MockPaymentController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PaymentController2;
 use App\Http\Controllers\PaymobController;
 
 /*
@@ -152,15 +153,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('payments')->group(function () {
         // Mock Payment (بدون Paymob)
         Route::post('/mock', [MockPaymentController::class, 'mockPayment']);
-        // // Paymob Callback 
+        // // Paymob 
         Route::post('/process', [PaymentController::class, 'paymentProcess']);
+        Route::get('/', [PaymentController::class, 'index']);
+        Route::get('{id}', [PaymentController::class, 'show']);
+        Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
         Route::match(['GET', 'POST'], '/callback', [PaymentController::class, 'callBack']);
-        // Route::post('/initiate', [PaymentController::class, 'initiate']);
-        // Route::post('/', [PaymentController::class, 'process']);
-        // Route::get('{id}/status', [PaymentController::class, 'checkStatus']);
-        // Route::get('{id}', [PaymentController::class, 'show']);
-        // Route::get('/', [PaymentController::class, 'index']);
+        Route::get('payment-success', [PaymentController::class, 'success'])->name('payment.success');
+        Route::get('payment-failed', [PaymentController::class, 'failed'])->name('payment.failed');
     });
+    // Route::prefix('payments')->group(function () {
+    //     // // Paymob 
+    //     Route::post('/process', [PaymentController2::class, 'paymentProcess']);
+    //     Route::get('/', [PaymentController2::class, 'index']);
+    //     Route::get('{id}', [PaymentController2::class, 'show']);
+    //     Route::get('{id}/status', [PaymentController2::class, 'checkStatus']);
+    //     Route::match(['GET', 'POST'], '/callback', [PaymentController2::class, 'callBack']);
+    //     Route::get('payment-success', [PaymentController2::class, 'success'])->name('payment.success');
+    //     Route::get('payment-failed', [PaymentController2::class, 'failed'])->name('payment.failed');
+    // });
 
     ////////////////////// Beaty And Care Category /////////////////////////////
     // Beauty & Care 

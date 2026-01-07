@@ -48,12 +48,13 @@ return [
         'redirect' => env('APPLE_REDIRECT_URI'),
     ],
 
-    // 'paymob' => [
-    //     'api_key' => env('PAYMOB_API_KEY'),
-    //     'integration_id_card' => env('PAYMOB_INTEGRATION_ID_CARD'),
-    //     'integration_id_wallet' => env('PAYMOB_INTEGRATION_ID_WALLET'),
-    //     'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
-    //     'iframe_id' => env('PAYMOB_IFRAME_ID'),
-    //     'currency' => env('PAYMOB_CURRENCY', 'EGP'),
-    // ],
+    // Paymob Configuration
+    'paymob' => [
+        'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
+        'api_key' => env('PAYMOB_API_KEY'),
+        'integration_id_card' => env('PAYMOB_INTEGRATION_ID_CARD'),
+        'integration_id_wallet' => env('PAYMOB_INTEGRATION_ID_WALLET'),
+        'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+        'currency' => env('PAYMOB_CURRENCY', 'EGP'),
+    ],
 ];
