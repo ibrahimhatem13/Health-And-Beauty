@@ -96,4 +96,25 @@ class BeautyProductController extends Controller
             'data' => BeautyProductResource::collection($products)
         ]);
     }
+
+    // top products
+    public function topRated()
+    {
+        $products = BeautyProduct::active()
+            ->where('rating', '>', 0)
+            ->orderBy('rating', 'desc')
+            ->orderBy('reviews_count', 'desc')
+            ->paginate(5);
+
+        return response()->json([
+            'success' => true,
+            'data' => BeautyProductResource::collection($products),
+            'pagination' => [
+                'current_page' => $products->currentPage(),
+                'last_page' => $products->lastPage(),
+                'per_page' => $products->perPage(),
+                'total' => $products->total(),
+            ]
+        ]);
+    }
 }

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\BeautyAndCareCategory\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BeautyAndCareCategory\StoreBeautySubcategoryRequest;
-use App\Http\Requests\BeautyAndCareCategory\UpdateBeautySubcategoryRequest;
+use App\Http\Requests\BeautyAndCareCategory\Subcategory\StoreBeautySubcategoryRequest;
+use App\Http\Requests\BeautyAndCareCategory\Subcategory\UpdateBeautySubcategoryRequest;
 use App\Http\Resources\BeautyAndCareCategory\BeautySubcategoryResource;
 use App\Models\BeautyAndCareCategory\BeautySubcategory;
 use Illuminate\Http\JsonResponse;

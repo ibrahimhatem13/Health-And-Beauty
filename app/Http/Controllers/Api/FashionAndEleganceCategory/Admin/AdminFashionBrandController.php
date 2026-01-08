@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\Api\BeautyAndCareCategory\Admin;
+namespace App\Http\Controllers\Api\FashionAndEleganceCategory\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BeautyAndCareCategory\StoreBrandRequest;
-use App\Http\Requests\BeautyAndCareCategory\UpdateBrandRequest;
-use App\Http\Resources\BeautyAndCareCategory\BrandResource;
-use App\Models\BeautyAndCareCategory\Brand;
+use App\Http\Requests\FashionAndEleganceCategory\Brand\StoreFashionBrandRequest;
+use App\Http\Requests\FashionAndEleganceCategory\Brand\UpdateFashionBrandRequest;
+use App\Http\Resources\FashionAndEleganceCategory\FashionBrandResource;
+use App\Models\FashionAndEleganceCategory\FashionBrand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 
-class AdminBrandController extends Controller
+class AdminFashionBrandController extends Controller
 {
     public function index(): JsonResponse
     {
-        $brands = Brand::withCount('products')->paginate(15);
+        $brands = FashionBrand::withCount('products')->paginate(15);
 
         return response()->json([
             'success' => true,
-            'data' => BrandResource::collection($brands),
+            'data' => FashionBrandResource::collection($brands),
             'pagination' => [
                 'current_page' => $brands->currentPage(),
                 'last_page' => $brands->lastPage(),
@@ -28,43 +28,43 @@ class AdminBrandController extends Controller
         ]);
     }
 
-    public function store(StoreBrandRequest $request): JsonResponse
+    public function store(StoreFashionBrandRequest $request): JsonResponse
     {
         $data = $request->validated();
 
         if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('beauty/brands', 'public');
+            $data['logo'] = $request->file('logo')->store('Fashion/fashion_brands', 'public');
         }
 
-        $brand = Brand::create($data);
+        $brand = FashionBrand::create($data);
 
         return response()->json([
             'success' => true,
             'message' => 'تم إنشاء العلامة التجارية بنجاح',
-            'data' => new BrandResource($brand)
+            'data' => new FashionBrandResource($brand)
         ], 201);
     }
 
     public function show($id): JsonResponse
     {
-        $brand = Brand::withCount('products')->findOrFail($id);
+        $brand = FashionBrand::withCount('products')->findOrFail($id);
 
         return response()->json([
             'success' => true,
-            'data' => new BrandResource($brand)
+            'data' => new FashionBrandResource($brand)
         ]);
     }
 
-    public function update(UpdateBrandRequest $request, $id): JsonResponse
+    public function update(UpdateFashionBrandRequest $request, $id): JsonResponse
     {
-        $brand = Brand::findOrFail($id);
+        $brand = FashionBrand::findOrFail($id);
         $data = $request->validated();
 
         if ($request->hasFile('logo')) {
             if ($brand->logo) {
                 Storage::disk('public')->delete($brand->logo);
             }
-            $data['logo'] = $request->file('logo')->store('beauty/brands', 'public');
+            $data['logo'] = $request->file('logo')->store('Fashion/fashion_brands', 'public');
         }
 
         $brand->update($data);
@@ -72,13 +72,13 @@ class AdminBrandController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'تم تحديث العلامة التجارية بنجاح',
-            'data' => new BrandResource($brand)
+            'data' => new FashionBrandResource($brand)
         ]);
     }
 
     public function destroy($id): JsonResponse
     {
-        $brand = Brand::findOrFail($id);
+        $brand = FashionBrand::findOrFail($id);
 
         if ($brand->logo) {
             Storage::disk('public')->delete($brand->logo);

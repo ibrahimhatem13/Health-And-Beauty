@@ -9,7 +9,7 @@ use App\Models\BeautyAndCareCategory\BeautySubcategory;
 use App\Models\Home\Category;
 use Illuminate\Http\JsonResponse;
 
-class BeautyController extends Controller
+class BeautySubcategoryController extends Controller
 {
     // Get all subcategories for Beauty & Care (category_id = 2)
     public function subcategories(): JsonResponse

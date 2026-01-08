@@ -23,6 +23,8 @@ class StoreRatingRequest extends FormRequest
                     'App\Models\BeautyAndCareCategory\Brand',
                     'App\Models\GeneralHealthCategory\Hospital',
                     'App\Models\GeneralHealthCategory\Doctor',
+                    'App\Models\FashionAndEleganceCategory\FashionProduct',
+                    'App\Models\FashionAndEleganceCategory\FashionBrand',
                 ])
             ],
             'ratable_id' => 'required|integer',

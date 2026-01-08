@@ -48,7 +48,6 @@ class PaymentController extends Controller
     public function callBack(Request $request)
     {
         $success = $this->paymentGateway->callBack($request);
-
         if ($success) {
             return redirect()->route('payment.success');
         }
@@ -59,7 +58,6 @@ class PaymentController extends Controller
         //         'data' => $request->all(),
         //     ]);
         // }
-
         return redirect()->route('payment.failed');
     }
 

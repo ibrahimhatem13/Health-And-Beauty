@@ -10,7 +10,7 @@ use App\Models\BeautyAndCareCategory\ReviewVideoComment;
 use App\Models\BeautyAndCareCategory\ReviewVideoReaction;
 use Illuminate\Http\Request;
 
-class ReviewVideoController extends Controller
+class BeautyReviewVideoController extends Controller
 {
     /**
      * عرض كل الفيديوهات القصيرة

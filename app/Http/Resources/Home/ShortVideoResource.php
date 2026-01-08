@@ -17,6 +17,8 @@ class ShortVideoResource extends JsonResource
             'duration' => $this->duration,
             'views_count' => $this->views_count,
             'reactions_count' => $this->reactions_count,
+            'likes_count' => $this->reactions()->where('type', 'like')->count(),    
+            'loves_count' => $this->reactions()->where('type', 'love')->count(),
             'comments_count' => $this->comments_count,
         ];
     }

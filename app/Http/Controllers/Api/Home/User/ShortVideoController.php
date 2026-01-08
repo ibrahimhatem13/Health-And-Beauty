@@ -19,6 +19,7 @@ class ShortVideoController extends Controller
     public function index(Request $request)
     {
         $videos = ShortVideo::orderBy('order')->paginate(3);
+        
         return ShortVideoResource::collection($videos);
     }
 

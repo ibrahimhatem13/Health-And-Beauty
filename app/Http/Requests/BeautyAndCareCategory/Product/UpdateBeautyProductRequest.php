@@ -17,7 +17,7 @@ class UpdateBeautyProductRequest extends FormRequest
         
         return [
             'brand_id' => 'sometimes|required|exists:brands,id',
-            'beauty_category_id' => 'sometimes|required|exists:beauty_categories,id',
+            'category_id' => 'sometimes|required|exists:categories,id',
             'beauty_subcategory_id' => 'nullable|exists:beauty_subcategories,id',
             
             'name_ar' => 'sometimes|required|string|max:255',

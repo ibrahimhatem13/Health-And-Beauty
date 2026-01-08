@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\BeautyAndCareCategory\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BeautyAndCareCategory\StoreBeautyProductRequest;
-use App\Http\Requests\BeautyAndCareCategory\UpdateBeautyProductRequest;
+use App\Http\Requests\BeautyAndCareCategory\Product\StoreBeautyProductRequest;
+use App\Http\Requests\BeautyAndCareCategory\Product\UpdateBeautyProductRequest;
 use App\Http\Resources\BeautyAndCareCategory\BeautyProductResource;
 use App\Models\BeautyAndCareCategory\BeautyProduct;
 use App\Models\BeautyAndCareCategory\ProductImage;
@@ -42,7 +42,7 @@ class AdminBeautyProductController extends Controller
             // Handle multiple images
             if ($request->hasFile('images')) {
                 foreach ($request->file('images') as $index => $image) {
-                    $path = $image->store('beauty/products', 'public');
+                    $path = $image->store('Beauty/products', 'public');
 
                     ProductImage::create([
                         'beauty_product_id' => $product->id,
@@ -101,7 +101,7 @@ class AdminBeautyProductController extends Controller
 
                 // Add new images
                 foreach ($request->file('images') as $index => $image) {
-                    $path = $image->store('beauty/products', 'public');
+                    $path = $image->store('Beauty/products', 'public');
 
                     ProductImage::create([
                         'beauty_product_id' => $product->id,

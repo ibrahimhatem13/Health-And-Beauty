@@ -11,7 +11,7 @@ use App\Http\Resources\BeautyAndCareCategory\ReviewVideoResource;
 use App\Models\BeautyAndCareCategory\ReviewVideo;
 use Illuminate\Support\Facades\Storage;
 
-class AdminReviewVideoController extends Controller
+class AdminBeautyReviewVideoController extends Controller
 {
     public function index()
     {

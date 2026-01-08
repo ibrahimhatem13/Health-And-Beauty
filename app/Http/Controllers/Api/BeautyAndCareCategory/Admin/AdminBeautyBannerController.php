@@ -39,7 +39,7 @@ class AdminBeautyBannerController extends Controller
         $storeValidated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $storeValidated['image'] = $request->file('image')->store('beauty/beautyBanners', 'public');
+            $storeValidated['image'] = $request->file('image')->store('Beauty/beautyBanners', 'public');
         }
         $banner = BeautyBanner::create($storeValidated);
 
@@ -71,7 +71,7 @@ class AdminBeautyBannerController extends Controller
             if ($banner->image) {
                 Storage::disk('public')->delete($banner->image);
             }
-            $banner->image = $request->file('image')->store('beauty/beautyBanners', 'public');
+            $banner->image = $request->file('image')->store('Beauty/beautyBanners', 'public');
         }
 
         $banner->update($request->only(['title', 'description', 'link', 'order', 'is_active']));
