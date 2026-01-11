@@ -1,44 +1,58 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>فشل الدفع</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>
         body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             display: flex;
-            align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            align-items: center;
+            height: 100vh;
             margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
         }
         .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
             text-align: center;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            max-width: 500px;
-            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .error-icon {
+            font-size: 80px;
+            color: #f44336;
         }
         h1 {
-            color: #dc3545;
-            font-size: 2em;
-            margin-bottom: 10px;
+            color: #333;
+            margin: 20px 0;
         }
         p {
-            color: #555;
-            font-size: 1.2em;
+            color: #666;
+            font-size: 18px;
+        }
+        .btn {
+            background: #f44336;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>فشل عملية الدفع!</h1>
-    <p>للأسف، لم تكتمل عملية الدفع. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.</p>
-</div>
+    <div class="container">
+        <div class="error-icon">✗</div>
+        <h1>فشل الدفع</h1>
+        <p>{{ $message ?? 'حدث خطأ أثناء عملية الدفع' }}</p>
+        <a href="/" class="btn">المحاولة مرة أخرى</a>
+    </div>
 </body>
 </html>

@@ -5,6 +5,9 @@ namespace App\Models;
 use App\Models\Episodes\UserVideoProgress;
 use App\Models\Episodes\UserVideoRating;
 use App\Models\Episodes\Video;
+use App\Models\FitnessCategory\FitnessClub;
+use App\Models\FitnessCategory\FitnessUserExerciseLog;
+use App\Models\FitnessCategory\FitnessUserPlan;
 use App\Models\Home\City;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -112,5 +115,22 @@ class User extends Authenticatable
             'avatar' => $socialUser->avatar,
             'email_verified_at' => now(), // تلقائياً verified
         ]);
+    }
+
+    // Fitness Category Relationships
+    public function favoriteClubs()
+    {
+        return $this->belongsToMany(FitnessClub::class, 'fitness_user_favorite_clubs', 'user_id', 'club_id')
+            ->withTimestamps();
+    }
+
+    public function plans()
+    {
+        return $this->hasMany(FitnessUserPlan::class);
+    }
+
+    public function exerciseLogs()
+    {
+        return $this->hasMany(FitnessUserExerciseLog::class);
     }
 }

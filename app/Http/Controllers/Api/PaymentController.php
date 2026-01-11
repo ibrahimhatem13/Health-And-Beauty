@@ -47,20 +47,21 @@ class PaymentController extends Controller
      */
     public function callBack(Request $request)
     {
-        $success = $this->paymentGateway->callBack($request);
-        if ($success) {
-            return redirect()->route('payment.success');
+        $result = $this->paymentGateway->callBack($request);
+        
+        if ($result['success']) {
+            // صفحة نجاح
+            return response()->view('payment-success', [
+                'message' => 'تم الدفع بنجاح',
+                'payment_id' => $result['payment_id'] ?? null,
+            ]);
         }
-        // if ($success) {
-        //     return response()->json([
-        //         'success' => true,
-        //         'message' => 'تم دفع الحجز بنجاح',
-        //         'data' => $request->all(),
-        //     ]);
-        // }
-        return redirect()->route('payment.failed');
+        
+        // صفحة فشل
+        return response()->view('payment-failed', [
+            'message' => $result['message'] ?? 'فشل الدفع',
+        ]);
     }
-
     /**
      * صفحة نجاح الدفع
      */

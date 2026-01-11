@@ -11,7 +11,7 @@ use App\Models\BeautyAndCareCategory\ReviewVideo;
 use App\Models\Home\Category;
 use Illuminate\Database\Seeder;
 
-class BeautySeeder extends Seeder
+class BeautyCategorySeeder extends Seeder
 {
     public function run(): void
     {

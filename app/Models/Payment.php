@@ -17,6 +17,8 @@ class Payment extends Model
         'amount',
         'payment_method',
         'transaction_id',
+        'paymob_order_id',   
+        'payment_response',
         'card_last_four',
         'status',
         'paid_at',
