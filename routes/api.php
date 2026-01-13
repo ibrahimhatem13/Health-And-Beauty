@@ -16,9 +16,8 @@ use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyProductController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyRatingController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautySubcategoryController;
 use App\Http\Controllers\Api\BeautyAndCareCategory\User\BeautyReviewVideoController;
-use App\Http\Controllers\Api\Episodes\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\Episodes\Admin\AdminVideoController;
-use App\Http\Controllers\Api\Episodes\Admin\PresenterController;
+use App\Http\Controllers\Api\Episodes\Admin\AdminPresenterController;
 use App\Http\Controllers\Api\Episodes\User\CategoryController;
 use App\Http\Controllers\Api\Episodes\User\LikeController;
 use App\Http\Controllers\Api\Episodes\User\ProgressController;
@@ -42,6 +41,7 @@ use App\Http\Controllers\Api\FitnessCategory\Admin\AdminFitnessMealCategoryContr
 use App\Http\Controllers\Api\FitnessCategory\Admin\AdminFitnessMealController;
 use App\Http\Controllers\Api\FitnessCategory\Admin\AdminFitnessPlanController;
 use App\Http\Controllers\Api\FitnessCategory\Admin\AdminFitnessPlanWeekController;
+use App\Http\Controllers\Api\FitnessCategory\Admin\AdminFitnessPlanWeekExerciseController;
 use App\Http\Controllers\Api\FitnessCategory\User\FitnessClubController;
 use App\Http\Controllers\Api\FitnessCategory\User\FitnessExerciseController;
 use App\Http\Controllers\Api\FitnessCategory\User\FitnessMealController;
@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminAppointmentControl
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminDoctorController;
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminHospitalController;
 use App\Http\Controllers\Api\GeneralHealthCategory\Admin\AdminPaymentController;
+use App\Http\Controllers\Api\Home\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\Home\Admin\AdminBannerController;
 use App\Http\Controllers\Api\Home\Admin\AdminShortVideoController;
 use App\Http\Controllers\Api\Home\Admin\AdminTipController;
@@ -301,21 +302,26 @@ Route::middleware('auth:sanctum')->group(function () {
         // Clubs
         Route::prefix('clubs')->group(function () {
             Route::get('/', [FitnessClubController::class, 'index']);
+            Route::get('my-favorite-clubs', [FitnessClubController::class, 'favorites']);
             Route::get('/{club}', [FitnessClubController::class, 'show']);
             Route::post('/{club}/toggle-favorite', [FitnessClubController::class, 'toggleFavorite']);
-            Route::get('my-favorite-clubs', [FitnessClubController::class, 'favorites']);
         });
         // Exercises
         Route::prefix('exercises')->group(function () {
             Route::get('/', [FitnessExerciseController::class, 'index']);
+            Route::post('/start-watching', [FitnessExerciseController::class, 'startWatching']);
+            Route::patch('/video-views/{view}/progress', [FitnessExerciseController::class, 'updateProgress']);
+            Route::post('/complete-watching', [FitnessExerciseController::class, 'completeWatching']);
+            Route::post('/video-status', [FitnessExerciseController::class, 'getVideoStatus']); // جديد
             Route::get('/{exercise}', [FitnessExerciseController::class, 'show']);
         });
         // Plans
         Route::prefix('plans')->group(function () {
             Route::get('/', [FitnessPlanController::class, 'index']);
+            Route::get('my-plans', [FitnessPlanController::class, 'myPlans']);
             Route::get('/{plan}', [FitnessPlanController::class, 'show']);
             Route::post('/{plan}/subscribe', [FitnessPlanController::class, 'subscribe']);
-            Route::get('my-plans', [FitnessPlanController::class, 'myPlans']);
+            Route::get('my-plans/{userPlan}/progress', [FitnessPlanController::class, 'getPlanProgress']);
             Route::patch('my-plans/{userPlan}/status', [FitnessPlanController::class, 'updatePlanStatus']);
             Route::patch('my-plans/{userPlan}/week', [FitnessPlanController::class, 'updateCurrentWeek']);
         });
@@ -367,38 +373,44 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth:sanctum', 'admin'])->group(function () {
         Route::get('/dashboard', [AdminAuthController::class, 'dashboard']);
         ////////////////////// Home ///////////////////////////
-        // Categories CRUD
-        Route::prefix('categories')->group(function () {
-            Route::get('/', [AdminCategoryController::class, 'index']);
-            Route::post('/', [AdminCategoryController::class, 'store']);
-            Route::get('{id}', [AdminCategoryController::class, 'show']);
-            Route::match(['put', 'post'], '{id}', [AdminCategoryController::class, 'update']);
-            Route::delete('{id}', [AdminCategoryController::class, 'destroy']);
+        Route::prefix('home')->group(function (){
+            // Categories CRUD
+            Route::apiResource('categories', AdminCategoryController::class);
+            // Banners CRUD 
+            Route::apiResource('banners', AdminBannerController::class);
+            // Tips CRUD 
+            Route::apiResource('tips', AdminTipController::class);
+            // Short Videos CRUD 
+            Route::apiResource('short-videos', AdminShortVideoController::class);
         });
-        // Banners CRUD 
-        Route::prefix('banners')->group(function () {
-            Route::get('/', [AdminBannerController::class, 'index']);
-            Route::post('/', [AdminBannerController::class, 'store']);
-            Route::get('{id}', [AdminBannerController::class, 'show']);
-            Route::match(['put', 'post'], '{id}', [AdminBannerController::class, 'update']);
-            Route::delete('{id}', [AdminBannerController::class, 'destroy']);
-        });
-        // Tips CRUD 
-        Route::prefix('tips')->group(function () {
-            Route::get('/', [AdminTipController::class, 'index']);
-            Route::post('/', [AdminTipController::class, 'store']);
-            Route::get('{id}', [AdminTipController::class, 'show']);
-            Route::match(['put', 'post'], '{id}', [AdminTipController::class, 'update']);
-            Route::delete('{id}', [AdminTipController::class, 'destroy']);
-        });
-        // Short Videos CRUD 
-        Route::prefix('short-videos')->group(function () {
-            Route::get('/', [AdminShortVideoController::class, 'index']);
-            Route::post('/', [AdminShortVideoController::class, 'store']);
-            Route::get('{id}', [AdminShortVideoController::class, 'show']);
-            Route::match(['put', 'post'], '{id}', [AdminShortVideoController::class, 'update']);
-            Route::delete('{id}', [AdminShortVideoController::class, 'destroy']);
-        });
+        // Route::prefix('categories')->group(function () {
+        //     Route::get('/', [AdminCategoryController::class, 'index']);
+        //     Route::post('/', [AdminCategoryController::class, 'store']);
+        //     Route::get('{id}', [AdminCategoryController::class, 'show']);
+        //     Route::match(['put', 'post'], '{id}', [AdminCategoryController::class, 'update']);
+        //     Route::delete('{id}', [AdminCategoryController::class, 'destroy']);
+        // });
+        // Route::prefix('banners')->group(function () {
+        //     Route::get('/', [AdminBannerController::class, 'index']);
+        //     Route::post('/', [AdminBannerController::class, 'store']);
+        //     Route::get('{id}', [AdminBannerController::class, 'show']);
+        //     Route::match(['put', 'post'], '{id}', [AdminBannerController::class, 'update']);
+        //     Route::delete('{id}', [AdminBannerController::class, 'destroy']);
+        // });
+        // Route::prefix('tips')->group(function () {
+        //     Route::get('/', [AdminTipController::class, 'index']);
+        //     Route::post('/', [AdminTipController::class, 'store']);
+        //     Route::get('{id}', [AdminTipController::class, 'show']);
+        //     Route::match(['put', 'post'], '{id}', [AdminTipController::class, 'update']);
+        //     Route::delete('{id}', [AdminTipController::class, 'destroy']);
+        // });
+        // Route::prefix('short-videos')->group(function () {
+        //     Route::get('/', [AdminShortVideoController::class, 'index']);
+        //     Route::post('/', [AdminShortVideoController::class, 'store']);
+        //     Route::get('{id}', [AdminShortVideoController::class, 'show']);
+        //     Route::match(['put', 'post'], '{id}', [AdminShortVideoController::class, 'update']);
+        //     Route::delete('{id}', [AdminShortVideoController::class, 'destroy']);
+        // });
 
         //////////////////////General Health Category///////////////////////////
         // Statistics
@@ -490,6 +502,7 @@ Route::prefix('admin')->group(function () {
                 Route::delete('/{id}', [AdminBeautyProductController::class, 'destroy']);
             });
         });
+
         ////////////////////// Fashion And Elegance Category For admin /////////////////////////////
         Route::prefix('fashion')->group(function () {
             // Banners CRUD
@@ -533,6 +546,7 @@ Route::prefix('admin')->group(function () {
                 Route::delete('/{id}', [AdminFashionProductController::class, 'destroy']);
             });
         });
+
         ////////////////////// Fitness Category For admin /////////////////////////////
         Route::prefix('fitness')->group(function () {
             // Clubs
@@ -545,6 +559,15 @@ Route::prefix('admin')->group(function () {
             Route::apiResource('plans', AdminFitnessPlanController::class);
             // Plan Weeks
             Route::apiResource('plan-weeks', AdminFitnessPlanWeekController::class);
+            // Plan Week Exercises
+            Route::prefix('plan-week-exercises')->group(function () {
+                Route::post('/bulk', [AdminFitnessPlanWeekExerciseController::class, 'bulkStore']);
+                Route::delete('/day', [AdminFitnessPlanWeekExerciseController::class, 'destroyDay']);
+                Route::post('/reorder', [AdminFitnessPlanWeekExerciseController::class, 'reorder']);
+                Route::post('/copy-day', [AdminFitnessPlanWeekExerciseController::class, 'copyDay']);
+            });
+            Route::apiResource('plan-week-exercises', AdminFitnessPlanWeekExerciseController::class);
+                // ->parameters(['plan-week-exercises' => 'planWeekExercise']);
             // Meal Categories
             Route::apiResource('meal-categories', AdminFitnessMealCategoryController::class);
             // Meals
@@ -552,21 +575,12 @@ Route::prefix('admin')->group(function () {
         });
 
         //////////////////////Epoisdes///////////////////////////
-        // Videos CRUD
-        Route::prefix('videos')->group(function () {
-            Route::get('/', [AdminVideoController::class, 'index']);
-            Route::post('/', [AdminVideoController::class, 'store']);
-            Route::get('{id}', [AdminVideoController::class, 'show']);
-            Route::match(['put', 'post'], '{id}', [AdminVideoController::class, 'update']);
-            Route::delete('{id}', [AdminVideoController::class, 'destroy']);
+        Route::prefix('episodes')->group(function (){
+            // Videos CRUD
+            Route::apiResource('videos', AdminVideoController::class);
+            // Presenters CRUD
+            Route::apiResource('presenters', AdminPresenterController::class);
         });
-        // Presenters CRUD
-        Route::prefix('presenters')->group(function () {
-            Route::get('/', [PresenterController::class, 'index']);
-            Route::post('/', [PresenterController::class, 'store']);
-            Route::get('{id}', [PresenterController::class, 'show']);
-            Route::match(['put', 'post'], '{id}', [PresenterController::class, 'update']);
-            Route::delete('{id}', [PresenterController::class, 'destroy']);
-        });
+        // Route::prefix('presenters')->group(function () {
     });
 });

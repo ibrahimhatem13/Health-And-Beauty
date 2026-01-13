@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\FitnessCategory\FitnessPlanResource;
 use App\Http\Resources\FitnessCategory\FitnessUserPlanResource;
 use App\Models\FitnessCategory\FitnessPlan;
+use App\Models\FitnessCategory\FitnessUserExerciseVideoView;
 use App\Models\FitnessCategory\FitnessUserPlan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -104,6 +105,71 @@ class FitnessPlanController extends Controller
                 'last_page' => $plans->lastPage(),
                 'per_page' => $plans->perPage(),
                 'total' => $plans->total(),
+            ]
+        ]);
+    }
+
+    public function getPlanProgress(FitnessUserPlan $userPlan): JsonResponse
+    {
+        if ($userPlan->user_id !== auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ], 403);
+        }
+
+        $userPlan->load('plan.weeks.exercises.exercise');
+        
+        $progress = [];
+        
+        foreach ($userPlan->plan->weeks as $week) {
+            $weekProgress = [
+                'week_number' => $week->week_number,
+                'title' => $week->title,
+                'total_exercises' => $week->exercises->count(),
+                'completed_exercises' => 0,
+                'exercises' => []
+            ];
+            
+            foreach ($week->exercises as $planExercise) {
+                $view = FitnessUserExerciseVideoView::where('user_id', auth()->id())
+                    ->where('user_plan_id', $userPlan->id)
+                    ->where('exercise_id', $planExercise->exercise_id)
+                    ->where('week_number', $week->week_number)
+                    ->where('day_number', $planExercise->day_number)
+                    ->first();
+                
+                $isCompleted = $view && $view->is_completed;
+                
+                if ($isCompleted) {
+                    $weekProgress['completed_exercises']++;
+                }
+                
+                $weekProgress['exercises'][] = [
+                    'exercise_id' => $planExercise->exercise_id,
+                    'exercise_name' => $planExercise->exercise->name,
+                    'day_number' => $planExercise->day_number,
+                    'is_completed' => $isCompleted,
+                    'watch_duration' => $view ? $view->watch_duration : 0,
+                    'completed_at' => $isCompleted && $view ? $view->completed_at->format('Y-m-d H:i:s') : null,
+                ];
+            }
+            
+            $weekProgress['completion_percentage'] = $weekProgress['total_exercises'] > 0 
+                ? round(($weekProgress['completed_exercises'] / $weekProgress['total_exercises']) * 100, 2)
+                : 0;
+            
+            $progress[] = $weekProgress;
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'plan_id' => $userPlan->plan_id,
+                'plan_name' => $userPlan->plan->name,
+                'current_week' => $userPlan->current_week,
+                'status' => $userPlan->status,
+                'weeks_progress' => $progress
             ]
         ]);
     }

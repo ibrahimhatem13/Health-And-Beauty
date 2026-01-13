@@ -33,7 +33,7 @@ class FitnessCategorySeeder extends Seeder
             [
                 'name' => 'القرفصاء',
                 'description' => 'تمرين القرفصاء هو حركة طبيعية يقوم بها جسم الإنسان بشكل يومي (مثل الجلوس والوقوف).',
-                'video_url' => 'https://example.com/squat-video',
+                'video' => 'https://example.com/squat-video',
                 'duration' => 30,
                 'sets' => 3,
                 'reps' => 12,
@@ -45,7 +45,7 @@ class FitnessCategorySeeder extends Seeder
             [
                 'name' => 'تجديف بالدمبل',
                 'description' => 'تمرين ممتاز لعضلات الظهر والذراعين',
-                'video_url' => 'https://example.com/row-video',
+                'video' => 'https://example.com/row-video',
                 'duration' => 30,
                 'sets' => 3,
                 'reps' => 10,
@@ -57,7 +57,7 @@ class FitnessCategorySeeder extends Seeder
             [
                 'name' => 'الالتفاف الروسي',
                 'description' => 'تمرين لعضلات البطن الجانبية',
-                'video_url' => 'https://example.com/russian-twist-video',
+                'video' => 'https://example.com/russian-twist-video',
                 'duration' => 30,
                 'sets' => 3,
                 'reps' => 20,
@@ -69,7 +69,7 @@ class FitnessCategorySeeder extends Seeder
             [
                 'name' => 'الجري في المكان',
                 'description' => 'تمرين كارديو بسيط وفعال',
-                'video_url' => 'https://example.com/running-video',
+                'video' => 'https://example.com/running-video',
                 'duration' => 60,
                 'sets' => 1,
                 'reps' => null,

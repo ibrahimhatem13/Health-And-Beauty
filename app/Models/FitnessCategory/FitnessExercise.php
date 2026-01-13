@@ -12,7 +12,8 @@ class FitnessExercise extends Model
     protected $fillable = [
         'name',
         'description',
-        'video_url',
+        'video',
+        'video_duration',
         'duration',
         'sets',
         'reps',
@@ -24,6 +25,7 @@ class FitnessExercise extends Model
 
     protected $casts = [
         'duration' => 'integer',
+        'video_duration' => 'integer', // إضافة
         'sets' => 'integer',
         'reps' => 'integer',
         'calories_burned' => 'integer',
@@ -43,5 +45,10 @@ class FitnessExercise extends Model
     public function userLogs()
     {
         return $this->hasMany(FitnessUserExerciseLog::class, 'exercise_id');
+    }
+
+    public function videoViews()
+    {
+        return $this->hasMany(FitnessUserExerciseVideoView::class, 'exercise_id');
     }
 }

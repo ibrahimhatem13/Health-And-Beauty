@@ -13,7 +13,8 @@ class FitnessExerciseResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'video_url' => $this->video_url,
+            'video' => $this->video ? asset('storage/' . $this->video) : null,
+            'video_duration' => $this->video_duration,
             'duration' => $this->duration,
             'sets' => $this->sets,
             'reps' => $this->reps,
@@ -21,6 +22,10 @@ class FitnessExerciseResource extends JsonResource
             'calories_burned' => $this->calories_burned,
             'image' => $this->image ? asset('storage/' . $this->image) : null,
             'category' => new FitnessExerciseCategoryResource($this->whenLoaded('category')),
+            'is_viewed' => $this->when(
+                auth()->check(),
+                fn() => $this->videoViews()->where('user_id', auth()->id())->where('is_completed', true)->exists()
+            ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
         ];
     }

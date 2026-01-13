@@ -16,7 +16,7 @@ class UpdateFitnessExerciseRequest extends FormRequest
         return [
             'name' => 'sometimes|string|max:255',
             'description' => 'sometimes|string',
-            'video_url' => 'nullable|url',
+            'video' => 'nullable|file|mimes:mp4,mov,avi,wmv|max:102400',
             'duration' => 'sometimes|integer|min:1',
             'sets' => 'sometimes|integer|min:1',
             'reps' => 'nullable|integer|min:1',

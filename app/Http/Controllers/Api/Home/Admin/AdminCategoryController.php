@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\Episodes\Admin;
+namespace App\Http\Controllers\Api\Home\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Episodes\StoreCategoryRequest;

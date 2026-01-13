@@ -13,13 +13,14 @@ return new class extends Migration
             $table->string('name');
             $table->text('description');
             $table->foreignId('category_id')->constrained('fitness_exercise_categories')->onDelete('cascade');
-            $table->string('video_url')->nullable();
+            $table->string('image')->nullable();
+            $table->string('video')->nullable();
+            $table->integer('video_duration')->nullable()->comment('video duration in seconds - auto calculated');
             $table->integer('duration')->comment('duration in seconds')->default(0);
             $table->integer('sets')->default(3);
             $table->integer('reps')->nullable();
             $table->enum('level', ['beginner', 'intermediate', 'advanced'])->default('beginner');
             $table->integer('calories_burned')->nullable();
-            $table->string('image')->nullable();
             $table->timestamps();
         });
     }

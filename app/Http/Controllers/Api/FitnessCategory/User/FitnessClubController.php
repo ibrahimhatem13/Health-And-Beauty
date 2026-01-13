@@ -13,28 +13,28 @@ class FitnessClubController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = FitnessClub::query();
-        
+
         // Search by name or location
         if ($request->has('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('location', 'like', "%{$search}%");
+                    ->orWhere('location', 'like', "%{$search}%");
             });
         }
-        
+
         // Filter by rating
         if ($request->has('min_rating')) {
             $query->where('rating', '>=', $request->min_rating);
         }
-        
+
         // Sort
         $sortBy = $request->get('sort_by', 'created_at');
         $sortOrder = $request->get('sort_order', 'desc');
         $query->orderBy($sortBy, $sortOrder);
-        
+
         $clubs = $query->paginate(15);
-        
+
         return response()->json([
             'success' => true,
             'data' => FitnessClubResource::collection($clubs),
@@ -58,7 +58,7 @@ class FitnessClubController extends Controller
     public function toggleFavorite(FitnessClub $club): JsonResponse
     {
         $user = auth()->user();
-        
+
         if ($user->favoriteClubs()->where('club_id', $club->id)->exists()) {
             $user->favoriteClubs()->detach($club->id);
             $message = 'Club removed from favorites';
@@ -68,7 +68,7 @@ class FitnessClubController extends Controller
             $message = 'Club added to favorites';
             $isFavorited = true;
         }
-        
+
         return response()->json([
             'success' => true,
             'message' => $message,
@@ -80,7 +80,7 @@ class FitnessClubController extends Controller
     {
         $user = auth()->user();
         $favorites = $user->favoriteClubs()->latest('fitness_user_favorite_clubs.created_at')->paginate(15);
-        
+
         return response()->json([
             'success' => true,
             'data' => FitnessClubResource::collection($favorites),

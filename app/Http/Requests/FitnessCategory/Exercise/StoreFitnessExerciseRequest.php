@@ -17,7 +17,7 @@ class StoreFitnessExerciseRequest extends FormRequest
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'video_url' => 'nullable|url',
+            'video_path' => 'required|file|mimes:mp4,mov,avi,wmv|max:102400',
             'duration' => 'nullable|integer|min:1',
             'sets' => 'required|integer|min:1',
             'reps' => 'nullable|integer|min:1',

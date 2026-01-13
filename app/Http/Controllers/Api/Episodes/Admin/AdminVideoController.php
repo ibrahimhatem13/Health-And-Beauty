@@ -97,14 +97,14 @@ class AdminVideoController extends Controller
             }
 
             // 2. رفع الفيديو وحساب المدة
-            $videoPath = $request->file('video')->store('videos', 'public');
+            $videoPath = $request->file('video')->store('episode/videos', 'public');
             $fullVideoPath = storage_path('app/public/' . $videoPath);
             $duration = VideoHelper::getVideoDuration($fullVideoPath);
 
             // 3. رفع الصورة المصغرة
             $thumbnailPath = null;
             if ($request->hasFile('thumbnail')) {
-                $thumbnailPath = $request->file('thumbnail')->store('thumbnails', 'public');
+                $thumbnailPath = $request->file('thumbnail')->store('episode/thumbnails', 'public');
             }
 
             // 4. إنشاء الفيديو
@@ -135,7 +135,7 @@ class AdminVideoController extends Controller
 
                     // التعامل مع صورة الضيف
                     if ($request->hasFile("new_guests.{$index}.image")) {
-                        $guestImagePath = $request->file("new_guests.{$index}.image")->store('presenters', 'public');
+                        $guestImagePath = $request->file("new_guests.{$index}.image")->store('episode/presenters', 'public');
                     }
 
                     $guest = Presenter::create([
@@ -197,7 +197,7 @@ class AdminVideoController extends Controller
             } elseif ($request->has('presenter.name')) {
                 $presenterImagePath = null;
                 if ($request->hasFile('presenter.image')) {
-                    $presenterImagePath = $request->file('presenter.image')->store('presenters', 'public');
+                    $presenterImagePath = $request->file('presenter.image')->store('episode/presenters', 'public');
                 }
 
                 $presenter = Presenter::create([
@@ -215,7 +215,7 @@ class AdminVideoController extends Controller
                     Storage::disk('public')->delete($video->video_url);
                 }
 
-                $videoPath = $request->file('video')->store('videos', 'public');
+                $videoPath = $request->file('video')->store('episode/videos', 'public');
                 $fullVideoPath = storage_path('app/public/' . $videoPath);
                 $duration = VideoHelper::getVideoDuration($fullVideoPath);
 
@@ -228,7 +228,7 @@ class AdminVideoController extends Controller
                 if ($video->thumbnail) {
                     Storage::disk('public')->delete($video->thumbnail);
                 }
-                $video->thumbnail = $request->file('thumbnail')->store('thumbnails', 'public');
+                $video->thumbnail = $request->file('thumbnail')->store('episode/thumbnails', 'public');
             }
 
             // 4. تحديث باقي البيانات
@@ -259,7 +259,7 @@ class AdminVideoController extends Controller
                     foreach ($request->new_guests as $index => $guestData) {
                         $guestImagePath = null;
                         if ($request->hasFile("new_guests.{$index}.image")) {
-                            $guestImagePath = $request->file("new_guests.{$index}.image")->store('presenters', 'public');
+                            $guestImagePath = $request->file("new_guests.{$index}.image")->store('episode/presenters', 'public');
                         }
 
                         $guest = Presenter::create([
