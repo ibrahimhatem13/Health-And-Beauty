@@ -8,6 +8,7 @@ use App\Models\GeneralHealthCategory\Appointment;
 use App\Models\GeneralHealthCategory\Doctor;
 use App\Models\GeneralHealthCategory\Hospital;
 use App\Models\Rating;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -108,6 +109,37 @@ class RatingHospitalAndDoctorController extends Controller
     }
 
     /**
+     * تحديث تقييم موجود
+     */
+    public function update(Request $request, $id): JsonResponse
+    {
+        $rating = Rating::where('user_id', auth()->id())
+            ->findOrFail($id);
+
+        $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:1000',
+        ]);
+
+        $rating->update([
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
+
+        // تحديث متوسط التقييم
+        $ratable = $rating->ratable;
+        if ($ratable && method_exists($ratable, 'updateRating')) {
+            $ratable->updateRating();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث التقييم بنجاح',
+            'data' => new RatingResource($rating->load('user'))
+        ]);
+    }
+
+    /**
      * عرض تقييمات مستشفى/عيادة
      * GET /api/hospitals/{id}/ratings
      */
@@ -155,5 +187,69 @@ class RatingHospitalAndDoctorController extends Controller
                 'average_rating' => $doctor->rating,
             ],
         ]);
+    }
+
+        /**
+     * حذف تقييم
+     */
+    public function destroy($id): JsonResponse
+    {
+        $rating = Rating::where('user_id', auth()->id())
+            ->findOrFail($id);
+
+        $ratable = $rating->ratable;
+        $rating->delete();
+
+        // تحديث متوسط التقييم
+        if ($ratable && method_exists($ratable, 'updateRating')) {
+            $ratable->updateRating();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم حذف التقييم بنجاح'
+        ]);
+    }
+
+    /**
+     * الحصول على تقييم المستخدم لمنتج أو شركة
+     */
+    public function getUserRating(Request $request): JsonResponse
+    {
+        $request->validate([
+            'ratable_type' => 'required|string',
+            'ratable_id' => 'required|integer',
+        ]);
+
+        $rating = Rating::where('user_id', auth()->id())
+            ->where('ratable_type', $request->ratable_type)
+            ->where('ratable_id', $request->ratable_id)
+            ->first();
+
+        if (!$rating) {
+            return response()->json([
+                'success' => true,
+                'data' => null,
+                'message' => 'لم تقم بتقييم هذا العنصر بعد'
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => new RatingResource($rating->load('user'))
+        ]);
+    }
+
+    /**
+     * توزيع التقييمات (عدد كل نجمة)
+     */
+    private function getRatingsBreakdown($model): array
+    {
+        $breakdown = [];
+        for ($i = 5; $i >= 1; $i--) {
+            $count = $model->ratings()->where('rating', $i)->count();
+            $breakdown[$i . '_stars'] = $count;
+        }
+        return $breakdown;
     }
 }

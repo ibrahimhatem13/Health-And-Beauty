@@ -42,7 +42,7 @@ class HomeController extends Controller
         // النصائح السريعة 
         $tips = Tip::active()
             ->published()
-            ->with('author')
+            ->with('doctor')
             ->orderBy('published_at', 'desc')
             ->get();
 
@@ -96,7 +96,7 @@ class HomeController extends Controller
                 $q->where('title', 'like', "%{$query}%")
                     ->orWhere('description', 'like', "%{$query}%");
             })
-            ->with('author')
+            ->with('doctor')
             ->take(5)
             ->get();
 

@@ -34,7 +34,7 @@ class AdminTipController extends Controller
             'description' => $request->description,
             'content' => $request->content,
             'image' => $imagePath,
-            'doctor_id' => $request->author_id,
+            'doctor_id' => $request->doctor_id,
             'order' => $request->order ?? 0,
             'is_active' => $request->is_active ?? true,
             'published_at' => $request->published_at ?? now(),

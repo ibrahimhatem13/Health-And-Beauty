@@ -138,7 +138,7 @@ class ShortVideoController extends Controller
                     'id' => $comment->id,
                     'comment' => $comment->comment,
                     'user' => [
-                        'name' => $request->user()->name,
+                        'name' => $request->user()->username,
                         'image' => $request->user()->image ?? null,
                     ],
                     'created_at' => $comment->created_at->diffForHumans(),
@@ -168,7 +168,7 @@ class ShortVideoController extends Controller
                     'id' => $comment->id,
                     'comment' => $comment->comment,
                     'user' => [
-                        'name' => $comment->user->name,
+                        'name' => $comment->user->username,
                         'image' => $comment->user->image ?? null,
                     ],
                     'created_at' => $comment->created_at->diffForHumans(),

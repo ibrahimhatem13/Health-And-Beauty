@@ -3,6 +3,7 @@
 namespace App\Models\Home;
 
 use App\Models\Episodes\Presenter;
+use App\Models\GeneralHealthCategory\Doctor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,8 +32,9 @@ class Tip extends Model
      */
     public function doctor()
     {
-        return $this->belongsTo(Presenter::class, 'doctor_id');
+        return $this->belongsTo(Doctor::class, 'doctor_id');
     }
+
 
     /**
      * Scope للنصائح النشطة فقط
@@ -50,5 +52,4 @@ class Tip extends Model
         return $query->whereNotNull('published_at')
             ->where('published_at', '<=', now());
     }
-    
 }
