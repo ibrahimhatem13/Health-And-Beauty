@@ -106,10 +106,21 @@ Route::prefix('auth')->group(function () {
 */
 
 // Route::match(['GET', 'POST'], 'payment/callback', [PaymentController::class, 'callBack']);
-Route::post('payment/callback', [PaymentController::class, 'callBack']);
+// Route::post('payment/callback', [PaymentController::class, 'callBack']);
 
-Route::get('payment/payment-success', [PaymentController::class, 'success'])->name('payment.success');
-Route::get('payment/payment-failed', [PaymentController::class, 'failed'])->name('payment.failed');
+// Route::get('payment/payment-success', [PaymentController::class, 'success'])->name('payment.success');
+// Route::get('payment/payment-failed', [PaymentController::class, 'failed'])->name('payment.failed');
+
+
+// Paymob Callbacks (لا تحتاج authentication لأن Paymob يرسلها)
+Route::match(['GET', 'POST'], 'payment/paymob/callback', [PaymentController::class, 'paymobCallback'])
+    ->name('paymob.callback');
+
+Route::get('payment/paymob/success', [PaymentController::class, 'paymobSuccess'])
+    ->name('paymob.success');
+
+Route::get('payment/paymob/error', [PaymentController::class, 'paymobError'])
+    ->name('paymob.error');
 
 Route::middleware('auth:sanctum')->group(function () {
     // User Profile
@@ -203,16 +214,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/user-rating', [RatingHospitalAndDoctorController::class, 'getUserRating']);
             Route::get('/ratings-breakdown', [RatingHospitalAndDoctorController::class, 'getRatingsBreakdown']);
         });
-        // Route::prefix('payments')->group(function () {
-        //     // // Paymob 
-        //     Route::post('/process', [PaymentController2::class, 'paymentProcess']);
-        //     Route::get('/', [PaymentController2::class, 'index']);
-        //     Route::get('{id}', [PaymentController2::class, 'show']);
-        //     Route::get('{id}/status', [PaymentController2::class, 'checkStatus']);
-        //     Route::match(['GET', 'POST'], '/callback', [PaymentController2::class, 'callBack']);
-        //     Route::get('payment-success', [PaymentController2::class, 'success'])->name('payment.success');
-        //     Route::get('payment-failed', [PaymentController2::class, 'failed'])->name('payment.failed');
-        // });
     });
 
     ////////////////////// Beaty And Care Category /////////////////////////////

@@ -10,11 +10,20 @@ use App\Models\GeneralHealthCategory\Appointment;
 use App\Models\GeneralHealthCategory\Doctor;
 use App\Models\GeneralHealthCategory\DoctorSchedule;
 use App\Models\GeneralHealthCategory\Hospital;
+use App\Models\Payment;
+use App\Services\PaymobService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AppointmentController extends Controller
 {
+
+    protected $paymobService;
+
+    public function __construct(PaymobService $paymobService)
+    {
+        $this->paymobService = $paymobService;
+    }
     /**
      * عرض حجوزات اليوزر
      * GET /api/appointments
@@ -120,16 +129,64 @@ class AppointmentController extends Controller
                 'total_amount' => $totalAmount,
             ]);
 
+            // إنشاء سجل الدفع
+            $payment = Payment::create([
+                'appointment_id' => $appointment->id,
+                'user_id' => auth()->id(),
+                'amount' => $totalAmount,
+                'payment_method' => $request->payment_method,
+                'status' => 'pending',
+            ]);
+
+
             // تحديث الـ schedule ليصبح غير متاح
             $schedule->update(['is_available' => false]);
 
             DB::commit();
+
+            // إذا كانت طريقة الدفع card، نوجه المستخدم لصفحة الدفع
+            if ($request->payment_method === 'card') {
+                $paymentData = $this->paymobService->createPaymentUrl($appointment, 'card');
+                
+                if (!$paymentData) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'فشل في إنشاء رابط الدفع'
+                    ], 500);
+                }
+
+                // تحديث بيانات الدفع
+                $payment->update([
+                    'paymob_order_id' => $paymentData['paymob_order_id']
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'تم إنشاء الحجز بنجاح',
+                    'data' => [
+                        'appointment' => $appointment->load(['hospital', 'doctor', 'specialty']),
+                        'payment' => $payment,
+                        'payment_url' => $paymentData['payment_url'],
+                    ]
+                ], 201);
+            }
+
+            // للطرق الأخرى (cash, apple_pay)
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إنشاء الحجز بنجاح',
+                'data' => [
+                    'appointment' => $appointment->load(['hospital', 'doctor', 'specialty']),
+                    'payment' => $payment,
+                ]
+            ], 201);
 
             return response()->json([
                 'success' => true,
                 'message' => 'تم إنشاء الحجز بنجاح',
                 'data' => new AppointmentResource($appointment->load(['hospital', 'doctor', 'specialty'])),
             ], 201);
+
         } catch (\Exception $e) {
             DB::rollBack();
 

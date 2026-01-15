@@ -21,6 +21,7 @@ class StoreAppointmentRequest extends FormRequest
             'appointment_date' => 'required|date|after_or_equal:today',
             'appointment_time' => 'required|date_format:H:i',
             'notes' => 'nullable|string|max:500',
+            'payment_method' => 'required|in:card,cash,apple_pay',
         ];
     }
 
